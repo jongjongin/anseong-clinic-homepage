@@ -29,6 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) notFound();
   const plainTitle = articlePlainText(article.title);
   const plainSummary = articlePlainText(article.summary);
+  const ogImage = article.heroImage
+    ? { url: article.heroImage.src, alt: article.heroImage.alt }
+    : {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: plainTitle,
+      };
+  const twitterImage = article.heroImage
+    ? article.heroImage.src
+    : "/og-image.png";
   return {
     title: plainTitle,
     description: plainSummary,
@@ -39,12 +50,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: plainTitle,
       description: plainSummary,
       url: `${siteUrl}/blog/${article.slug}`,
+      siteName: "안성경희365한의원",
+      locale: "ko_KR",
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       authors: [`${siteUrl}/doctors/${article.authorSlug}`],
-      ...(article.heroImage
-        ? { images: [{ url: article.heroImage.src, alt: article.heroImage.alt }] }
-        : {}),
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: plainTitle,
+      description: plainSummary,
+      images: [twitterImage],
     },
   };
 }
@@ -53,12 +70,21 @@ export default async function ArticlePage({ params }: Props) {
   const article = await getArticle((await params).slug);
   if (!article) notFound();
   const author = getDoctor(article.authorSlug);
-  const reviewer = getDoctor(article.reviewerSlug);
-  if (!author || !reviewer) notFound();
+  const reviewer = article.reviewerSlug
+    ? getDoctor(article.reviewerSlug)
+    : undefined;
+  if (!author || (article.reviewerSlug && !reviewer)) notFound();
+
+  const relatedArticles = (await getPublishedArticles())
+    .filter(
+      (item) => item.category === article.category && item.slug !== article.slug
+    )
+    .slice(0, 4);
 
   const url = `${siteUrl}/blog/${article.slug}`;
   const plainTitle = articlePlainText(article.title);
   const plainSummary = articlePlainText(article.summary);
+  const hasReview = Boolean(reviewer || article.reviewedAt);
   const person = (doctor: typeof author) => ({
     "@type": "Person",
     name: doctor.name,
@@ -78,17 +104,21 @@ export default async function ArticlePage({ params }: Props) {
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": ["Article", "MedicalWebPage"],
+          "@type": hasReview ? ["Article", "MedicalWebPage"] : "Article",
           headline: plainTitle,
           description: plainSummary,
+          inLanguage: "ko",
+          articleSection: article.category,
           datePublished: article.publishedAt,
           dateModified: article.updatedAt,
           author: person(author),
-          reviewedBy: person(reviewer),
-          lastReviewed: article.reviewedAt,
+          ...(reviewer ? { reviewedBy: person(reviewer) } : {}),
+          ...(article.reviewedAt ? { lastReviewed: article.reviewedAt } : {}),
           publisher: { "@id": `${siteUrl}/#clinic` },
           mainEntityOfPage: url,
-          ...(article.heroImage ? { image: article.heroImage.src } : {}),
+          image: article.heroImage
+            ? article.heroImage.src
+            : `${siteUrl}/og-image.png`,
         }}
       />
       <JsonLd
@@ -145,12 +175,23 @@ export default async function ArticlePage({ params }: Props) {
           글{" "}
           <Link className="underline" href={`/doctors/${author.slug}`}>
             {author.name} 한의사
-          </Link>{" "}
-          · 의학적 검토{" "}
-          <Link className="underline" href={`/doctors/${reviewer.slug}`}>
-            {reviewer.name} 한의사
-          </Link>{" "}
-          · 검토일 <time dateTime={article.reviewedAt}>{article.reviewedAt}</time>
+          </Link>
+          {reviewer && (
+            <>
+              {" "}
+              · 의학적 검토{" "}
+              <Link className="underline" href={`/doctors/${reviewer.slug}`}>
+                {reviewer.name} 한의사
+              </Link>
+            </>
+          )}
+          {article.reviewedAt && (
+            <>
+              {" "}
+              · 검토일{" "}
+              <time dateTime={article.reviewedAt}>{article.reviewedAt}</time>
+            </>
+          )}
         </p>
         <p className="mt-1 text-sm text-[#5f5f5f]">
           게시일{" "}
@@ -287,6 +328,40 @@ export default async function ArticlePage({ params }: Props) {
               관련 글(네이버 블로그)
             </a>
           </p>
+        )}
+
+        {relatedArticles.length > 0 && (
+          <section
+            aria-labelledby="related-articles-heading"
+            className="mt-14 border-t border-stone-200 pt-10"
+          >
+            <h2
+              id="related-articles-heading"
+              className="text-xl font-bold text-[#454545] sm:text-2xl"
+            >
+              함께 읽기
+            </h2>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+              {relatedArticles.map((related) => (
+                <li key={related.slug}>
+                  <Link
+                    href={`/blog/${related.slug}`}
+                    className="block h-full rounded-xl border border-stone-200 p-4 transition hover:border-teal-700 hover:bg-stone-50"
+                  >
+                    <p className="text-xs font-medium text-[#5f5f5f]">
+                      {related.category}
+                    </p>
+                    <p className="mt-1.5 break-keep font-semibold leading-snug text-[#454545]">
+                      <ArticleText text={related.title} />
+                    </p>
+                    <p className="mt-2 line-clamp-2 break-keep text-sm leading-6 text-[#5f5f5f]">
+                      <ArticleText text={related.summary} />
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </article>
       <RenewalCtaSection />

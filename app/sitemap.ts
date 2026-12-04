@@ -9,36 +9,41 @@ export const revalidate = 3600;
 const siteUrl = "https://anseong365.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
+  const articles = await getPublishedArticles();
+  const latestArticleUpdatedAt = articles.reduce<string | undefined>(
+    (latest, article) => {
+      if (!latest) return article.updatedAt;
+      return Date.parse(article.updatedAt) > Date.parse(latest)
+        ? article.updatedAt
+        : latest;
+    },
+    undefined
+  );
 
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${siteUrl}/`,
-      lastModified: now,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${siteUrl}/services`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${siteUrl}/menu`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.9,
     },
     {
       url: `${siteUrl}/skin-check`,
-      lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${siteUrl}/blog`,
-      lastModified: now,
+      ...(latestArticleUpdatedAt ? { lastModified: latestArticleUpdatedAt } : {}),
       changeFrequency: "daily",
       priority: 0.8,
     },
@@ -46,21 +51,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const serviceDetailPages: MetadataRoute.Sitemap = servicePages.map((service) => ({
     url: `${siteUrl}/services/${service.slug}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.85,
   }));
 
   const menuDetailPages: MetadataRoute.Sitemap = menuItems.map((item) => ({
     url: `${siteUrl}/menu/${item.slug}`,
-    lastModified: now,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
 
-  const articles = await getPublishedArticles();
-  return [...staticPages, ...serviceDetailPages, ...menuDetailPages,
+  return [
+    ...staticPages,
+    ...serviceDetailPages,
+    ...menuDetailPages,
     ...doctors.map((doctor) => ({ url: `${siteUrl}/doctors/${doctor.slug}` })),
-    ...articles.map((article) => ({ url: `${siteUrl}/blog/${article.slug}`, lastModified: article.updatedAt })),
+    ...articles.map((article) => ({
+      url: `${siteUrl}/blog/${article.slug}`,
+      lastModified: article.updatedAt,
+    })),
   ];
 }

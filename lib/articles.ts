@@ -19,8 +19,8 @@ export type Article = {
   references: ArticleRef[];
   heroImage?: { src: string; alt: string };
   authorSlug: string;
-  reviewerSlug: string;
-  reviewedAt: string;
+  reviewerSlug?: string;
+  reviewedAt?: string;
   publishedAt: string;
   updatedAt: string;
   sourceBlogUrl?: string;

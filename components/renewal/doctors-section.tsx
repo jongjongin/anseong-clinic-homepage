@@ -1,6 +1,8 @@
+import Link from "next/link";
 import Reveal from "@/components/home/reveal";
 import RenewalDoctorsCarousel from "@/components/renewal/doctors-carousel";
 import { doctorsSectionContent } from "@/components/home/content";
+import { doctors } from "@/lib/doctors";
 
 export default function RenewalDoctorsSection() {
   return (
@@ -21,6 +23,21 @@ export default function RenewalDoctorsSection() {
         <Reveal className="mt-12" delayMs={120}>
           <RenewalDoctorsCarousel />
         </Reveal>
+
+        <nav
+          aria-label="의료진 상세 프로필"
+          className="mt-8 flex flex-wrap items-center justify-center gap-3 text-sm"
+        >
+          {doctors.map((doctor) => (
+            <Link
+              key={doctor.slug}
+              href={`/doctors/${doctor.slug}`}
+              className="rounded-full border border-[#e0e0e0] px-4 py-1.5 text-[#454545] transition-colors hover:border-teal-700 hover:text-teal-700"
+            >
+              {doctor.name} 한의사 프로필
+            </Link>
+          ))}
+        </nav>
       </div>
     </section>
   );

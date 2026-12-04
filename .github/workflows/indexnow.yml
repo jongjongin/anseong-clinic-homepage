@@ -1,0 +1,99 @@
+name: IndexNow URL 제출
+
+on:
+  schedule:
+    - cron: "15 0 * * *"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "전체 URL 제출 여부 (true면 최근 2일 필터 없이 전체 제출)"
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: sitemap.xml에서 URL 추출 후 IndexNow 제출
+        env:
+          SUBMIT_ALL: ${{ inputs.all || 'false' }}
+        run: |
+          node <<'EOF'
+          const HOST = "anseong365.com";
+          const KEY = "f95358c84a6fe91c28fe5927966bd628";
+          const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
+          const SITEMAP_URL = `https://${HOST}/sitemap.xml`;
+          const ENDPOINTS = [
+            "https://api.indexnow.org/indexnow",
+            "https://searchadvisor.naver.com/indexnow",
+          ];
+          const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+
+          async function main() {
+            const submitAll = process.env.SUBMIT_ALL === "true";
+            const res = await fetch(SITEMAP_URL);
+            if (!res.ok) {
+              throw new Error(`sitemap.xml 요청 실패: HTTP ${res.status}`);
+            }
+            const xml = await res.text();
+            const entries = [];
+            for (const match of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+              const block = match[1];
+              const locMatch = block.match(/<loc>([^<]+)<\/loc>/);
+              if (!locMatch) continue;
+              const loc = locMatch[1].trim();
+              const lastmodMatch = block.match(/<lastmod>([^<]+)<\/lastmod>/);
+              const lastmod = lastmodMatch ? lastmodMatch[1].trim() : null;
+              entries.push({ loc, lastmod });
+            }
+
+            const now = Date.now();
+            const urlList = entries
+              .filter(({ lastmod }) => {
+                if (submitAll) return true;
+                if (!lastmod) return false;
+                const ts = Date.parse(lastmod);
+                return Number.isFinite(ts) && now - ts <= TWO_DAYS_MS;
+              })
+              .map(({ loc }) => loc);
+
+            console.log(`sitemap 전체 ${entries.length}건, 제출 대상 ${urlList.length}건 (all=${submitAll})`);
+            if (urlList.length === 0) {
+              console.log("제출할 URL이 없습니다.");
+              return;
+            }
+
+            const payload = JSON.stringify({
+              host: HOST,
+              key: KEY,
+              keyLocation: KEY_LOCATION,
+              urlList,
+            });
+
+            let hasError = false;
+            for (const endpoint of ENDPOINTS) {
+              const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json; charset=utf-8" },
+                body: payload,
+              });
+              const body = await response.text();
+              console.log(`${endpoint} -> HTTP ${response.status}${body ? ` (${body.slice(0, 200)})` : ""}`);
+              if (!response.ok) {
+                hasError = true;
+              }
+            }
+            if (hasError) {
+              process.exitCode = 1;
+            }
+          }
+
+          main().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF

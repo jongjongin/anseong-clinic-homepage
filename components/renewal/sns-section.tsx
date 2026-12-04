@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Reveal from "@/components/home/reveal";
 import { siteContact } from "@/lib/site-nav";
 
@@ -73,6 +74,15 @@ export default function SnsSection() {
             ))}
           </div>
         </Reveal>
+
+        <div className="mt-10 text-center">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur transition-colors hover:border-white hover:bg-white hover:text-slate-900"
+          >
+            한의원 건강정보 전체 보기 →
+          </Link>
+        </div>
       </div>
     </section>
   );

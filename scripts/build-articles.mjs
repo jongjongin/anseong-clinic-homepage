@@ -11,10 +11,40 @@ const outPath = path.join(rootDir, "content", "articles.json");
 // 원장 확인 대기 글 번호 (제외 대상)
 const EXCLUDED_NUMBERS = new Set([
   3, 4, 6, 7, 11, 13, 14, 15, 16, 18,
-  21, 22, 23, 24, 36, 39, 41, 44, 48, 49,
-  50, 54, 56, 58, 61, 71, 76, 79, 82, 88,
+  21, 22, 23, 24, 36, 39, 41, 44, 48,
+  54, 56, 58, 61, 71, 76, 79, 82, 88,
   90, 98, 102, 107, 109, 111, 112,
 ]);
+
+// 원장 지시로 의학적 검토 없이 게시하는 초안 글 번호 (reviewerSlug·reviewedAt 제외)
+const UNREVIEWED_DRAFT_NUMBERS = new Set([
+  113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+  126, 137, 139, 142, 143, 148, 150,
+]);
+
+// 원본 블로그 링크를 넣지 않는 글 번호
+const NO_SOURCE_BLOG_NUMBERS = new Set([143]);
+
+// 가격표에 해당 항목이 없어 시술 비용 안내 문장을 제외할 글 slug
+const REMOVE_PRICE_TABLE_NOTICE_SLUGS = new Set([
+  "common-warts-hands",
+  "plantar-warts-treatment",
+]);
+
+function normalizeSectionParagraph(paragraph, slug) {
+  let text = paragraph.replaceAll(
+    "365일 진료합니다.",
+    "365일 진료합니다(설·추석 전일과 당일 휴무)."
+  );
+  if (REMOVE_PRICE_TABLE_NOTICE_SLUGS.has(slug)) {
+    text = text
+      .replace(/\s*시술 비용은[^.]*가격표[^.]*확인[^.]*\./g, "")
+      .trim();
+  }
+  return text;
+}
+
+const NEW_PUBLISHED_AT = "2026-12-05T00:00:00+09:00";
 
 function loadTsModule(relPath, cache = new Map()) {
   const absPath = path.resolve(rootDir, relPath);
@@ -247,16 +277,24 @@ function parseBody(bodyText) {
   return { highlights, sections, faq, references };
 }
 
-function getPublishedAt(index) {
-  const dayOffset = index < 10 ? 0 : 1 + Math.floor((index - 10) / 2);
-  const date = new Date(Date.UTC(2026, 11, 4 + dayOffset)); // 2026-12-04 + dayOffset
-  const yyyy = date.getUTCFullYear();
-  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(date.getUTCDate()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd}T09:00:00+09:00`;
+function loadExistingDatesBySlug() {
+  const map = new Map();
+  if (!fs.existsSync(outPath)) return map;
+  const existing = JSON.parse(fs.readFileSync(outPath, "utf8"));
+  for (const item of existing) {
+    if (item && typeof item.slug === "string" && typeof item.publishedAt === "string") {
+      map.set(item.slug, {
+        publishedAt: item.publishedAt,
+        updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : item.publishedAt,
+      });
+    }
+  }
+  return map;
 }
 
 function main() {
+  const existingDatesBySlug = loadExistingDatesBySlug();
+
   const files = fs
     .readdirSync(srcDir)
     .filter((file) => file.endsWith(".md"))
@@ -270,7 +308,7 @@ function main() {
   const excludedByList = [];
   const excludedByStatus = [];
   const failedValidation = [];
-  const candidates = [];
+  const publishedArticles = [];
 
   for (const { num, file } of files) {
     if (EXCLUDED_NUMBERS.has(num)) {
@@ -286,19 +324,29 @@ function main() {
     }
 
     const fm = parseFrontMatter(match[1]);
-    if (fm.status !== "approved") {
+    const isUnreviewedDraft = UNREVIEWED_DRAFT_NUMBERS.has(num);
+    if (!isUnreviewedDraft && fm.status !== "approved") {
       excludedByStatus.push({ num, file, status: fm.status || "missing" });
       continue;
     }
 
-    const { highlights, sections, faq, references } = parseBody(match[2]);
+    const { highlights, sections: rawSections, faq, references } = parseBody(match[2]);
+    const sections = rawSections.map((section) => ({
+      ...section,
+      paragraphs: section.paragraphs
+        .map((paragraph) => normalizeSectionParagraph(paragraph, fm.slug))
+        .filter(Boolean),
+    }));
 
     const sourceBlogUrl =
-      fm.sourceBlog && fm.sourceLogNo
+      !NO_SOURCE_BLOG_NUMBERS.has(num) && fm.sourceBlog && fm.sourceLogNo
         ? `https://blog.naver.com/${fm.sourceBlog}/${fm.sourceLogNo}`
         : undefined;
 
-    const tentativeDate = "2026-12-04T09:00:00+09:00";
+    const existingDates = existingDatesBySlug.get(fm.slug);
+    const publishedAt = existingDates ? existingDates.publishedAt : NEW_PUBLISHED_AT;
+    const updatedAt = existingDates ? existingDates.updatedAt : NEW_PUBLISHED_AT;
+
     const article = {
       slug: fm.slug,
       title: fm.title,
@@ -310,10 +358,14 @@ function main() {
       faq,
       references,
       authorSlug: DIRECTOR_SLUG,
-      reviewerSlug: DIRECTOR_SLUG,
-      reviewedAt: fm.reviewedAt,
-      publishedAt: tentativeDate,
-      updatedAt: tentativeDate,
+      ...(isUnreviewedDraft
+        ? {}
+        : {
+            reviewerSlug: DIRECTOR_SLUG,
+            reviewedAt: fm.reviewedAt,
+          }),
+      publishedAt,
+      updatedAt,
       ...(sourceBlogUrl ? { sourceBlogUrl } : {}),
       version: 1,
     };
@@ -324,21 +376,6 @@ function main() {
       continue;
     }
 
-    candidates.push({ num, file, article });
-  }
-
-  // Assign final publishing schedule in ascending number order and re-verify
-  const publishedArticles = [];
-  for (let i = 0; i < candidates.length; i++) {
-    const { num, file, article } = candidates[i];
-    const publishedAt = getPublishedAt(publishedArticles.length);
-    article.publishedAt = publishedAt;
-    article.updatedAt = publishedAt;
-    const errors = validateArticle(article);
-    if (errors.length > 0) {
-      failedValidation.push({ num, file, slug: article.slug, errors });
-      continue;
-    }
     publishedArticles.push(article);
   }
 
@@ -361,9 +398,10 @@ function main() {
     console.log("검증 실패: 0편");
   }
   if (publishedArticles.length > 0) {
-    const first = publishedArticles[0].publishedAt.slice(0, 10);
-    const last = publishedArticles[publishedArticles.length - 1].publishedAt.slice(0, 10);
-    console.log(`공개 일정: ${first} (10편) ~ ${last} (하루 2편, 09:00 KST)`);
+    const dates = publishedArticles.map((a) => a.publishedAt).sort();
+    const first = dates[0].slice(0, 10);
+    const last = dates[dates.length - 1].slice(0, 10);
+    console.log(`공개 일정 범위: ${first} ~ ${last}`);
   }
 }
 

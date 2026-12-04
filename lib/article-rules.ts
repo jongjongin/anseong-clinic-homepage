@@ -14,17 +14,16 @@ export function validateArticle(value: unknown): string[] {
   if (!record(value)) return ["article 객체가 필요합니다."];
   const errors: string[] = [];
   if (!validSlug(value.slug)) errors.push("slug 형식이 올바르지 않습니다.");
-  for (const key of ["title", "summary", "category", "authorSlug", "reviewerSlug"]) {
+  for (const key of ["title", "summary", "category", "authorSlug"]) {
     if (!text(value[key])) errors.push(`${key} 필드가 필요합니다.`);
   }
   if (typeof value.summary === "string" && value.summary.length > 160) errors.push("summary는 160자 이하여야 합니다.");
-  for (const key of ["authorSlug", "reviewerSlug"]) {
-    if (typeof value[key] !== "string" || !getDoctor(value[key] as string)) errors.push(`${key} 의료진이 없습니다.`);
-  }
+  if (typeof value.authorSlug !== "string" || !getDoctor(value.authorSlug)) errors.push("authorSlug 의료진이 없습니다.");
+  if (value.reviewerSlug !== undefined && (typeof value.reviewerSlug !== "string" || !getDoctor(value.reviewerSlug))) errors.push("reviewerSlug 의료진이 없습니다.");
   for (const key of ["publishedAt", "updatedAt"]) {
     if (typeof value[key] !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(value[key] as string) || !Number.isFinite(Date.parse(value[key] as string))) errors.push(`${key} ISO 날짜가 필요합니다.`);
   }
-  if (typeof value.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.reviewedAt) || !Number.isFinite(Date.parse(value.reviewedAt)) || new Date(value.reviewedAt).toISOString().slice(0, 10) !== value.reviewedAt) errors.push("reviewedAt 날짜가 올바르지 않습니다.");
+  if (value.reviewedAt !== undefined && (typeof value.reviewedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value.reviewedAt) || !Number.isFinite(Date.parse(value.reviewedAt)) || new Date(value.reviewedAt).toISOString().slice(0, 10) !== value.reviewedAt)) errors.push("reviewedAt 날짜가 올바르지 않습니다.");
   if (!Array.isArray(value.keywords) || !value.keywords.every(text)) errors.push("keywords 문자열 배열이 필요합니다.");
   if (value.highlights !== undefined && (!Array.isArray(value.highlights) || !value.highlights.every(text))) errors.push("highlights 문자열 배열이 필요합니다.");
   if (!Array.isArray(value.sections) || value.sections.length < 3 || !value.sections.every((s) => record(s) && text(s.heading) && Array.isArray(s.paragraphs) && s.paragraphs.length > 0 && s.paragraphs.every(text) && (s.image === undefined || image(s.image)))) errors.push("섹션은 3개 이상이며 제목과 문단, 올바른 이미지가 필요합니다.");
