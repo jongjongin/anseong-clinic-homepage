@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
+import { getPublishedArticles } from "@/lib/articles";
+import BlogCatalog from "@/components/articles/blog-catalog";
+import { articlePlainText } from "@/components/articles/article-text";
 import BlogSection from "@/components/home/blog-section";
 import JsonLd from "@/components/site/json-ld";
+
+export const revalidate = 3600;
 
 const siteUrl = "https://anseong365.com";
 
 export const metadata: Metadata = {
   title: "한의원 블로그 | 안성경희365한의원 건강정보",
-  description: "안성경희365한의원의 진료 안내, 건강정보, 병원 소식을 블로그 최신 글로 확인하실 수 있습니다.",
+  description:
+    "한의사가 작성하고 검토한 건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
   alternates: {
     canonical: "/blog",
   },
   openGraph: {
     title: "한의원 블로그 | 안성경희365한의원",
-    description: "안성경희365한의원의 진료 안내, 건강정보, 병원 소식을 블로그 최신 글로 확인하실 수 있습니다.",
+    description:
+      "한의사가 작성하고 검토한 건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
     url: `${siteUrl}/blog`,
   },
 };
@@ -36,12 +43,50 @@ const blogBreadcrumbStructuredData = {
   ],
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const articles = await getPublishedArticles();
+  const catalogArticles = articles.map(
+    ({ slug, title, summary, category, publishedAt }) => ({
+      slug,
+      title,
+      summary,
+      category,
+      publishedAt,
+    })
+  );
+
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-white text-[#454545]">
       <JsonLd data={blogBreadcrumbStructuredData} />
       <main>
-        <BlogSection />
+        {articles.length > 0 && (
+          <section className="mx-auto max-w-5xl px-4 py-10 text-[#454545] sm:px-6 sm:py-16">
+            <JsonLd
+              data={{
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                itemListElement: articles.map((article, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  url: `${siteUrl}/blog/${article.slug}`,
+                  name: articlePlainText(article.title),
+                })),
+              }}
+            />
+            <h1 className="text-2xl font-bold text-[#454545] sm:text-3xl">
+              건강정보
+            </h1>
+            <p className="mt-2 break-keep text-sm leading-6 text-[#5f5f5f] sm:text-base">
+              한의사가 작성하고 검토한 증상별 건강정보를 분류별로 살펴보실 수
+              있습니다.
+            </p>
+            <BlogCatalog articles={catalogArticles} />
+          </section>
+        )}
+        <BlogSection
+          title={articles.length ? "네이버 블로그 최신 글" : undefined}
+          showArchiveLink={false}
+        />
       </main>
     </div>
   );

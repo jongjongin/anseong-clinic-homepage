@@ -1,10 +1,14 @@
+import { doctors } from "@/lib/doctors";
+import { getPublishedArticles } from "@/lib/articles";
 import type { MetadataRoute } from "next";
 import { menuItems } from "@/lib/menu-items";
 import { servicePages } from "@/lib/service-pages";
 
+export const revalidate = 3600;
+
 const siteUrl = "https://anseong365.com";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -54,5 +58,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...serviceDetailPages, ...menuDetailPages];
+  const articles = await getPublishedArticles();
+  return [...staticPages, ...serviceDetailPages, ...menuDetailPages,
+    ...doctors.map((doctor) => ({ url: `${siteUrl}/doctors/${doctor.slug}` })),
+    ...articles.map((article) => ({ url: `${siteUrl}/blog/${article.slug}`, lastModified: article.updatedAt })),
+  ];
 }

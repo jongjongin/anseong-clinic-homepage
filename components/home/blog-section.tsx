@@ -10,11 +10,13 @@ const fallbackImages = [
 ];
 
 type BlogSectionProps = {
+  title?: string;
   limit?: number;
   showArchiveLink?: boolean;
 };
 
 export default async function BlogSection({
+  title,
   limit,
   showArchiveLink = true,
 }: BlogSectionProps = {}) {
@@ -31,7 +33,7 @@ export default async function BlogSection({
         <Reveal>
           <SectionTitle
             eyebrow="블로그 소식"
-            title="한의원 블로그의 최신 글을 바로 확인해보세요"
+            title={title ?? "한의원 블로그의 최신 글을 바로 확인해보세요"}
             description="병원 소식과 건강 정보를 블로그 최신 글로 편하게 살펴보실 수 있습니다."
           />
         </Reveal>

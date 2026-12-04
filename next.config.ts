@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "img.anseong365.com" },
       {
         protocol: "https",
         hostname: "blogfiles.pstatic.net",
