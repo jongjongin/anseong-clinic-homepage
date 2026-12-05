@@ -12,14 +12,14 @@ const siteUrl = "https://anseong365.com";
 export const metadata: Metadata = {
   title: "한의원 블로그 | 안성경희365한의원 건강정보",
   description:
-    "한의사가 작성한 건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
+    "건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
   alternates: {
     canonical: "/blog",
   },
   openGraph: {
     title: "한의원 블로그 | 안성경희365한의원",
     description:
-      "한의사가 작성한 건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
+      "건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
     url: `${siteUrl}/blog`,
   },
 };
@@ -77,8 +77,7 @@ export default async function BlogPage() {
               건강정보
             </h1>
             <p className="mt-2 break-keep text-sm leading-6 text-[#5f5f5f] sm:text-base">
-              한의사가 작성한 증상별 건강정보를 분류별로 살펴보실 수
-              있습니다.
+              증상별 건강정보를 분류별로 살펴보실 수 있습니다.
             </p>
             <BlogCatalog articles={catalogArticles} />
           </section>

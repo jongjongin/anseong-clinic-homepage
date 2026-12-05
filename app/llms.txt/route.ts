@@ -15,10 +15,12 @@ const siteUrl = "https://anseong365.com";
 export async function GET() {
   const articles = await getPublishedArticles();
 
-  const hoursLines = heroContent.stats.map(
-    (stat) =>
-      `- ${stat.label}: ${stat.value.replace(/\n/g, " ")} (${stat.note.replace(/\n/g, " ")})`
-  );
+  const hoursLines = heroContent.stats.map((stat) => {
+    const note = stat.label === "365일 진료"
+      ? "설·추석 전일과 당일 휴무"
+      : stat.note.replace(/\n/g, " ");
+    return `- ${stat.label}: ${stat.value.replace(/\n/g, " ")} (${note})`;
+  });
 
   const mainPageLines = [
     `- [홈](${siteUrl}/): ${footerContent.clinicName}`,
