@@ -12,13 +12,13 @@ const outPath = path.join(rootDir, "content", "articles.json");
 const EXCLUDED_NUMBERS = new Set([
   3, 4, 6, 7, 11, 13, 14, 15, 16, 18,
   21, 22, 23, 24, 36, 39, 41, 44, 48,
-  54, 56, 58, 61, 71, 76, 79, 82, 88,
+  54, 56, 58, 61, 76, 79, 82, 88,
   90, 98, 102, 107, 109, 111, 112,
 ]);
 
 // 원장 지시로 의학적 검토 없이 게시하는 초안 글 번호 (reviewerSlug·reviewedAt 제외)
 const UNREVIEWED_DRAFT_NUMBERS = new Set([
-  113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
+  71, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122,
   126, 137, 139, 142, 143, 148, 150,
 ]);
 
@@ -44,7 +44,7 @@ function normalizeSectionParagraph(paragraph, slug) {
   return text;
 }
 
-const NEW_PUBLISHED_AT = "2026-12-05T00:00:00+09:00";
+const NEW_PUBLISHED_AT = "2026-12-06T00:00:00+09:00";
 
 function loadTsModule(relPath, cache = new Map()) {
   const absPath = path.resolve(rootDir, relPath);
