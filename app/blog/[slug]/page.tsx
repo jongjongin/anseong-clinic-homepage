@@ -27,6 +27,10 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle((await params).slug);
   if (!article) notFound();
+  const reviewer = article.reviewerSlug
+    ? getDoctor(article.reviewerSlug)
+    : undefined;
+  const hasReview = Boolean(reviewer || article.reviewedAt);
   const plainTitle = articlePlainText(article.title);
   const plainSummary = articlePlainText(article.summary);
   const ogImage = article.heroImage
@@ -54,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "ko_KR",
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
-      authors: [`${siteUrl}/doctors/${article.authorSlug}`],
+      ...(hasReview ? { authors: [`${siteUrl}/doctors/${article.authorSlug}`] } : {}),
       images: [ogImage],
     },
     twitter: {
@@ -111,7 +115,9 @@ export default async function ArticlePage({ params }: Props) {
           articleSection: article.category,
           datePublished: article.publishedAt,
           dateModified: article.updatedAt,
-          author: person(author),
+          author: hasReview
+            ? person(author)
+            : { "@type": "Organization", "@id": `${siteUrl}/#clinic` },
           ...(reviewer ? { reviewedBy: person(reviewer) } : {}),
           ...(article.reviewedAt ? { lastReviewed: article.reviewedAt } : {}),
           publisher: { "@id": `${siteUrl}/#clinic` },
@@ -172,10 +178,16 @@ export default async function ArticlePage({ params }: Props) {
           <ArticleText text={article.title} />
         </h1>
         <p className="mt-5 text-sm leading-7 text-[#5f5f5f]">
-          글{" "}
-          <Link className="underline" href={`/doctors/${author.slug}`}>
-            {author.name} 한의사
-          </Link>
+          {hasReview ? (
+            <>
+              글{" "}
+              <Link className="underline" href={`/doctors/${author.slug}`}>
+                {author.name} 한의사
+              </Link>
+            </>
+          ) : (
+            "글 안성경희365한의원"
+          )}
           {reviewer && (
             <>
               {" "}

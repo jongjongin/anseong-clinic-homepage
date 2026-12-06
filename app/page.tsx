@@ -11,6 +11,7 @@ import InfoSplitSection from "@/components/renewal/info-split-section";
 import RenewalCtaSection from "@/components/renewal/cta-section";
 import EventRibbon from "@/components/site/event-ribbon";
 import { getActiveEvent } from "@/lib/events";
+import { GUIDE_ALTERNATES_LANGUAGES } from "@/lib/guide-i18n";
 import JsonLd from "@/components/site/json-ld";
 
 /** 기간 한정 이벤트 띠가 마감 뒤 사라지도록 1시간마다 다시 그린다 */
@@ -23,7 +24,8 @@ export const metadata: Metadata = {
   description:
     "안성 남파로 103, 365일 진료 한의원. 통증·교통사고·추나·보약·다이어트·미용 상담을 안내합니다.",
   alternates: {
-    canonical: siteUrl,
+    canonical: "/",
+    languages: GUIDE_ALTERNATES_LANGUAGES,
   },
   robots: {
     index: true,

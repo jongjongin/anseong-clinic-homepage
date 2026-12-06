@@ -106,7 +106,7 @@ function getCookieDomainVariants(hostname: string): string[] {
   return domains;
 }
 
-function clearGoogTransCookie() {
+export function clearGoogTransCookie() {
   if (typeof document === "undefined") return;
   const expired = "expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0";
   const paths = new Set<string>(["/"]);

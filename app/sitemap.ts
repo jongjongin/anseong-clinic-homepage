@@ -1,5 +1,6 @@
 import { doctors } from "@/lib/doctors";
 import { getPublishedArticles } from "@/lib/articles";
+import { guideLanguages } from "@/lib/guide-i18n";
 import type { MetadataRoute } from "next";
 import { menuItems } from "@/lib/menu-items";
 import { servicePages } from "@/lib/service-pages";
@@ -61,8 +62,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
+  const guidePages: MetadataRoute.Sitemap = guideLanguages.map(({ code }) => ({
+    url: `${siteUrl}/${code}`,
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
   return [
     ...staticPages,
+    ...guidePages,
     ...serviceDetailPages,
     ...menuDetailPages,
     ...doctors.map((doctor) => ({ url: `${siteUrl}/doctors/${doctor.slug}` })),

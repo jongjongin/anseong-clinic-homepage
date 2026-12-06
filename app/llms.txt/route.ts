@@ -6,6 +6,7 @@ import {
   infoSectionContent,
 } from "@/components/home/content";
 import { doctors } from "@/lib/doctors";
+import { guideLanguages } from "@/lib/guide-i18n";
 import { servicePages } from "@/lib/service-pages";
 
 export const revalidate = 3600;
@@ -43,6 +44,10 @@ export async function GET() {
       `- [${articlePlainText(article.title)}](${siteUrl}/blog/${article.slug}): ${articlePlainText(article.summary)}`
   );
 
+  const guideLines = guideLanguages.map(
+    ({ code, label }) => `- ${label}: ${siteUrl}/${code}`
+  );
+
   const lines = [
     `# ${footerContent.clinicName}`,
     "",
@@ -57,6 +62,9 @@ export async function GET() {
     "",
     "## 주요 페이지",
     ...mainPageLines,
+    "",
+    "## 외국어 안내",
+    ...guideLines,
     "",
     `## 건강정보 (${articles.length}편)`,
     ...articleLines,
