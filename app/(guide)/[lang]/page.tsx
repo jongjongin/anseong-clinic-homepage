@@ -104,6 +104,9 @@ export default async function GuideLanguagePage({ params }: Props) {
           <p className="mt-5 max-w-3xl break-words text-[15px] leading-8 text-[#3f3f46] sm:text-base">
             {guide.intro}
           </p>
+          <div className="mt-5 max-w-3xl rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-7 text-amber-950">
+            <p className="break-words font-medium">{guide.languageNote}</p>
+          </div>
         </section>
 
         {/* 2. 진료시간 표 */}

@@ -75,6 +75,7 @@ export type GuideContent = {
   badge365: string;
   clinicName: string;
   intro: string;
+  languageNote: string;
   sections: {
     hours: string;
     location: string;
@@ -130,6 +131,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "Anseong Kyunghee 365 Korean Medicine Clinic",
     intro:
       "At Anseong Kyunghee 365 Korean Medicine Clinic (안성경희365한의원), we look beyond the site of pain and listen to how your symptoms affect daily life before deciding on a treatment plan. We aim to minimize unnecessary treatment and explain any necessary procedures before proceeding. We see patients on weekday evenings and weekends.",
+    languageNote:
+      "Consultations and treatments are provided in Korean only. Opening a translation app (such as Google Translate or Papago) when you visit will help us communicate smoothly.",
     sections: {
       hours: "Clinic Hours",
       location: "Location & Parking",
@@ -264,6 +267,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "安城庆熙365韩医院",
     intro:
       "安城庆熙365韩医院（안성경희365한의원）不仅关注疼痛部位，也会听取您在日常生活中遇到的不便，再确定诊疗方向。本院尽量减少不必要的治疗，并在充分说明后进行必要的治疗。平日傍晚及周末均可就诊。",
+    languageNote:
+      "诊疗与咨询仅提供韩语服务。来院时打开翻译应用（如 Google 翻译、Papago 等），沟通会更加顺畅。",
     sections: {
       hours: "诊疗时间",
       location: "地址与停车",
@@ -397,6 +402,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "Phòng khám Y học cổ truyền Hàn Quốc Anseong Kyunghee 365",
     intro:
       "Tại Phòng khám Y học cổ truyền Hàn Quốc Anseong Kyunghee 365 (안성경희365한의원), chúng tôi xem xét vùng đau và lắng nghe những khó khăn của bạn trong sinh hoạt hằng ngày để xác định hướng điều trị. Chúng tôi hạn chế các can thiệp không cần thiết và giải thích rõ những phương pháp cần thực hiện trước khi tiến hành. Phòng khám tiếp nhận bệnh nhân cả vào buổi tối các ngày trong tuần và vào cuối tuần.",
+    languageNote:
+      "Việc thăm khám và tư vấn chỉ được thực hiện bằng tiếng Hàn. Nếu bạn mở sẵn ứng dụng dịch thuật (như Google Dịch, Papago, v.v.) khi đến khám, việc trao đổi sẽ thuận tiện hơn.",
     sections: {
       hours: "Giờ làm việc",
       location: "Địa chỉ & Bãi đỗ xe",
@@ -531,6 +538,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "คลินิกแพทย์แผนเกาหลี อันซอง คยองฮี 365",
     intro:
       "คลินิกแพทย์แผนเกาหลี อันซอง คยองฮี 365 (안성경희365한의원) ตรวจบริเวณที่ปวดและรับฟังว่าอาการส่งผลต่อการใช้ชีวิตประจำวันอย่างไร เพื่อกำหนดแนวทางการรักษา ทางคลินิกพยายามลดการรักษาที่ไม่จำเป็นและอธิบายวิธีรักษาที่จำเป็นให้เข้าใจก่อนเริ่มรักษา คลินิกเปิดตรวจทั้งช่วงเย็นวันธรรมดาและวันหยุดสุดสัปดาห์",
+    languageNote:
+      "การตรวจรักษาและให้คำปรึกษาให้บริการเป็นภาษาเกาหลีเท่านั้น หากเปิดแอปแปลภาษา (เช่น Google แปลภาษา หรือ Papago) มาด้วยเมื่อเข้ารับบริการ จะช่วยให้สื่อสารได้สะดวกยิ่งขึ้น",
     sections: {
       hours: "เวลาทำการ",
       location: "ที่ตั้งและที่จอดรถ",
@@ -666,6 +675,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "Клиника корейской медицины Ансон Кёнхи 365",
     intro:
       "В клинике корейской медицины Ансон Кёнхи 365 (안성경희365한의원) мы осматриваем болезненную область и выясняем, что беспокоит вас в повседневной жизни, чтобы подобрать лечение. Мы стараемся избегать лишних процедур и заранее объясняем, какие процедуры нужны. Мы принимаем пациентов по вечерам в будни и в выходные.",
+    languageNote:
+      "Приём и консультации проводятся только на корейском языке. Если вы откроете приложение-переводчик (например, Google Переводчик или Papago) во время визита, нам будет удобнее общаться.",
     sections: {
       hours: "Часы работы",
       location: "Адрес и парковка",
@@ -801,6 +812,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "Anseong Kyunghee 365 Koreya tibbiyoti klinikasi",
     intro:
       "Anseong Kyunghee 365 Koreya tibbiyoti klinikasida (안성경희365한의원) ogʻriq sezilgan joyni tekshiramiz va kundalik hayotda nimalar sizga noqulaylik tugʻdirayotganini tinglab, davolash yoʻnalishini belgilaymiz. Keraksiz muolajalarni kamaytirishga intilamiz va zarur muolajalarni boshlashdan oldin ularni batafsil tushuntiramiz. Ish kunlari kechqurun va dam olish kunlari ham bemorlarni qabul qilamiz.",
+    languageNote:
+      "Qabul va maslahatlar faqat koreys tilida olib boriladi. Kelganingizda tarjima ilovasini (masalan, Google Tarjimon yoki Papago) ochib qoʻysangiz, muloqot qilish ancha qulay boʻladi.",
     sections: {
       hours: "Qabul vaqti",
       location: "Manzil va avtoturargoh",
@@ -936,6 +949,8 @@ export const guides: Record<GuideLangCode, GuideContent> = {
     clinicName: "安城慶熙365韓医院",
     intro:
       "安城慶熙365韓医院（안성경희365한의원）では、痛みのある部位を確認し、日常生活でどのようなことにお困りかを伺ったうえで、治療方針を決めます。不要な治療はできるだけ控え、必要な治療は十分にご説明してから行います。平日の夕方や週末も診療しております。",
+    languageNote:
+      "診療・ご相談は韓国語のみでの対応となります。ご来院時に翻訳アプリ（Google翻訳、Papagoなど）を開いてお越しいただくと、スムーズにやり取りいただけます。",
     sections: {
       hours: "診療時間",
       location: "アクセス・駐車場",
