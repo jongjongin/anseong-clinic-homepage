@@ -4,7 +4,7 @@ import GuideCategoryNav, {
   GuideHero,
   guideThemes,
 } from "@/app/_components/guide-category-nav";
-import WarningIcon from "@/app/warning/warning-icon";
+import WarningIcon from "@/app/(site)/warning/warning-icon";
 
 const BEAUTY_THEME = guideThemes.beauty;
 

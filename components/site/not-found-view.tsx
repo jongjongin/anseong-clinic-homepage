@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { siteContact } from "@/lib/site-nav";
-
-export const metadata: Metadata = {
-  title: "페이지를 찾을 수 없습니다",
-  robots: { index: false, follow: true },
-};
 
 const shortcuts = [
   { href: "/", title: "홈", description: "병원 안내 보기" },
@@ -14,7 +8,7 @@ const shortcuts = [
   { href: "/skin-check", title: "1분 피부 자가 감별", description: "내 피부 확인하기" },
 ];
 
-export default function NotFound() {
+export default function NotFoundView() {
   return (
     <main className="bg-white pt-8 pb-24 lg:pt-12">
       <div className="mx-auto w-full max-w-[720px] px-4 sm:px-8">

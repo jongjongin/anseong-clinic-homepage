@@ -5,8 +5,8 @@ import GuideCategoryNav, {
   GuideHero,
   guideThemes,
 } from "@/app/_components/guide-category-nav";
-import WarningIcon from "@/app/warning/warning-icon";
-import { painGuides } from "@/app/warning/data";
+import WarningIcon from "@/app/(site)/warning/warning-icon";
+import { painGuides } from "@/app/(site)/warning/data";
 
 export const metadata: Metadata = {
   title: "통증치료 후 주의사항",

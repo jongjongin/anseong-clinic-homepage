@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import "./globals.css";
-import GlobalOverlays from "@/components/site/global-overlays";
+import "@/app/globals.css";
 import AnalyticsListener from "@/components/site/analytics-listener";
+import GlobalOverlays from "@/components/site/global-overlays";
+import JsonLd from "@/components/site/json-ld";
 import SiteFooter from "@/components/site/site-footer";
 import SiteHeader from "@/components/site/site-header";
 import { siteEvents } from "@/lib/events";
-import JsonLd from "@/components/site/json-ld";
 
 const siteUrl = "https://anseong365.com";
 
-export const metadata: Metadata = {
+export const rootMetadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: "안성경희365한의원 | 안성 365일 진료 한의원",
@@ -143,13 +143,14 @@ const clinicStructuredData = {
   ],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
+type RootShellProps = Readonly<{
+  lang: string;
   children: React.ReactNode;
-}>) {
+}>;
+
+export default function RootShell({ lang, children }: RootShellProps) {
   return (
-    <html lang="ko">
+    <html lang={lang}>
       <head>
         <Script async src="https://www.googletagmanager.com/gtag/js?id=G-YHLX7HXLFV" />
         <Script id="google-analytics-gtag" strategy="afterInteractive">

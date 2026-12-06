@@ -6,7 +6,7 @@ import GuideCategoryNav, {
   GuideHero,
   guideThemes,
 } from "@/app/_components/guide-category-nav";
-import { getPainGuide, painGuides } from "@/app/warning/data";
+import { getPainGuide, painGuides } from "@/app/(site)/warning/data";
 
 type PainDetailPageProps = {
   params: Promise<{

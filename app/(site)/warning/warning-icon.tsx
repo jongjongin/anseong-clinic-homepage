@@ -1,4 +1,4 @@
-import type { PainGuide } from "@/app/warning/data";
+import type { PainGuide } from "@/app/(site)/warning/data";
 
 type WarningIconProps = {
   name: PainGuide["icon"] | "skin" | "laser";
