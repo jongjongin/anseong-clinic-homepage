@@ -8,18 +8,18 @@ import JsonLd from "@/components/site/json-ld";
 export const revalidate = 3600;
 
 const siteUrl = "https://anseong365.com";
+const blogDescription =
+  "안성경희365한의원의 근골격 통증·재활·내과·여성질환·소아 등 증상별 건강정보와 네이버 블로그 소식을 모았습니다. 의학적 검토 표시가 있는 글은 개별 페이지에서 따로 안내합니다.";
 
 export const metadata: Metadata = {
   title: "한의원 블로그 | 안성경희365한의원 건강정보",
-  description:
-    "건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
+  description: blogDescription,
   alternates: {
     canonical: "/blog",
   },
   openGraph: {
     title: "한의원 블로그 | 안성경희365한의원",
-    description:
-      "건강정보와 진료 안내, 네이버 블로그 소식을 확인하세요.",
+    description: blogDescription,
     url: `${siteUrl}/blog`,
   },
 };
