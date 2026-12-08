@@ -2,7 +2,8 @@ name: IndexNow URL 제출
 
 on:
   schedule:
-    - cron: "15 0 * * *"
+    # 10:15 KST — 예약 글이 09·13·18시 공개되고 사이트맵은 1시간 주기로 갱신되므로 정각 공개 뒤 1시간 지나 제출
+    - cron: "15 1 * * *"
   workflow_dispatch:
     inputs:
       all:
