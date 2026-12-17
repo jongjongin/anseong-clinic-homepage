@@ -25,6 +25,7 @@ export const siteNavItems: SiteNavItem[] = [
   { label: "의료진", href: "/#doctors" },
   { label: "블로그", href: "/blog" },
   { label: "이벤트", href: "/menu" },
+  { label: "화장품", href: "/cosmetics" },
   { label: "비대면진료", href: "/#telemedicine" },
   { label: "오시는 길", href: "/#hours" },
   { label: "상담 문의", href: "/#consult" },

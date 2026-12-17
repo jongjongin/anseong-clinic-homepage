@@ -5,6 +5,9 @@ import GuideCategoryNav, {
   guideThemes,
 } from "@/app/_components/guide-category-nav";
 import WarningIcon from "@/app/(site)/warning/warning-icon";
+import Image from "next/image";
+import Link from "next/link";
+import { cosmeticBrands } from "@/lib/cosmetics";
 
 const BEAUTY_THEME = guideThemes.beauty;
 
@@ -281,6 +284,34 @@ export default function BeautyGuidePage() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className="mt-3 bg-white px-5 py-7 sm:px-8 sm:py-9">
+          <p className="text-xs font-bold tracking-[0.16em]" style={{ color: BEAUTY_THEME.accent }}>HOME CARE</p>
+          <h2 className="mt-2 text-xl font-extrabold tracking-[-0.03em] sm:text-2xl">집에서 이어 가는 홈케어 화장품</h2>
+          <p className="mt-2 break-keep text-base leading-[1.7] text-[#334155]">
+            시술 뒤 원내에서 함께 쓰는 레이시올로지 · 닥터에스떼 제품과 바르는 순서를 확인해 보세요. 시술 직후에는 원장님 안내가 먼저입니다.
+          </p>
+          <Link href="/cosmetics" className="group mt-5 block">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto">
+              {cosmeticBrands.flatMap((brand) =>
+                brand.items.map((item) => (
+                  <div key={`${brand.key}-${item.slug}`} className="w-[92px] shrink-0 sm:w-[104px]">
+                    <div className="relative aspect-square overflow-hidden bg-[#fafafa]">
+                      <Image src={item.image} alt={`${brand.brandKo} ${item.name}`} fill sizes="104px" className="object-cover" />
+                    </div>
+                    <p className="mt-1.5 break-keep text-[11px] leading-[1.4] text-slate-600">{item.name}</p>
+                  </div>
+                )),
+              )}
+            </div>
+            <span
+              className="mt-5 inline-flex items-center gap-2 border-b pb-1 text-sm font-bold transition-colors"
+              style={{ color: BEAUTY_THEME.accent, borderColor: BEAUTY_THEME.accent }}
+            >
+              홈케어 화장품 전체 보기 <span aria-hidden>→</span>
+            </span>
+          </Link>
         </section>
 
         <GuideContact active="beauty" />
