@@ -58,7 +58,7 @@ export const autumnSkinEvent: SiteEvent = {
  */
 export const ratiologyToningKitEvent: SiteEvent = {
   id: "ratiology-toning-kit-202612",
-  title: "토닝 + 레이시올로지 세트",
+  title: "연말 토닝 세트",
   subtitle: "처음 시작하시는 분도, 받고 계신 분도",
   startsAt: "2026-12-14T00:00:00+09:00",
   endsAt: "2026-12-31T23:59:59+09:00",
@@ -68,15 +68,17 @@ export const ratiologyToningKitEvent: SiteEvent = {
     {
       slug: "ratiology-kit-a",
       name: "토닝 1회 + 브라이트닝 세트",
-      optionLabel: "(세럼+선크림)",
+      optionLabel: "",
       price: 69300,
+      note: "펜타 브라이트닝 세럼 + 선크림",
       href: "/cosmetics",
     },
     {
       slug: "ratiology-kit-b",
       name: "토닝 2회 + 마스터 세트",
-      optionLabel: "(6종)",
+      optionLabel: "",
       price: 178200,
+      note: "레이시올로지 화장품 전 제품 6종",
       href: "/cosmetics",
     },
   ],
