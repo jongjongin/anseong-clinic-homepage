@@ -68,14 +68,14 @@ export const ratiologyToningKitEvent: SiteEvent = {
     {
       slug: "ratiology-kit-a",
       name: "토닝 1회 + 브라이트닝 세트",
-      optionLabel: "",
+      optionLabel: "(세럼+선크림)",
       price: 69300,
       href: "/cosmetics",
     },
     {
       slug: "ratiology-kit-b",
       name: "토닝 2회 + 마스터 세트",
-      optionLabel: "",
+      optionLabel: "(6종)",
       price: 178200,
       href: "/cosmetics",
     },
