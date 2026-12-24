@@ -7,6 +7,7 @@ import SkinCheckBanner from "@/components/renewal/skin-check-banner";
 import RenewalDoctorsSection from "@/components/renewal/doctors-section";
 import SnsSection from "@/components/renewal/sns-section";
 import TelemedicineSection from "@/components/renewal/telemedicine-section";
+import VisitGuideSection from "@/components/renewal/visit-guide-section";
 import InfoSplitSection from "@/components/renewal/info-split-section";
 import RenewalCtaSection from "@/components/renewal/cta-section";
 import EventRibbon from "@/components/site/event-ribbon";
@@ -106,6 +107,7 @@ export default function Home() {
       <RenewalDoctorsSection />
       <SnsSection />
       <TelemedicineSection />
+      <VisitGuideSection />
       <InfoSplitSection />
       <RenewalCtaSection />
     </main>
