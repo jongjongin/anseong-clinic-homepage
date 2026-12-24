@@ -100,7 +100,7 @@ export default function EventRibbon({ event, variant = "strip", slug }: EventRib
       <ul className="mt-1.5 divide-y divide-teal-100">
         {event.offers.map((item) => (
           <li key={item.slug}>
-            <Link href={`/menu/${item.slug}`} onClick={selectPromotion} className="group flex items-center gap-3 py-2">
+            <Link href={item.href ?? `/menu/${item.slug}`} onClick={selectPromotion} className="group flex items-center gap-3 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block text-[13px] text-[#454545]">
                   <span className="font-bold text-[#181818]">

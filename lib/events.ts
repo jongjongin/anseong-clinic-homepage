@@ -51,7 +51,46 @@ export const autumnSkinEvent: SiteEvent = {
   inquiry: "가을 피부 이벤트(듀얼토닝·라라필) 상담을 원합니다.",
 };
 
-export const siteEvents: SiteEvent[] = [autumnSkinEvent];
+/**
+ * 연말 토닝 세트 2026.12.14~12.31.
+ * 가격·구성은 원장이 발송한 단체 문자(20261217)와 원내 게시 포스터(20261223) 기준.
+ * 화장품 정가에는 토닝이 없어 할인율은 넣지 않는다.
+ */
+export const ratiologyToningKitEvent: SiteEvent = {
+  id: "ratiology-toning-kit-202612",
+  title: "토닝 + 레이시올로지 세트",
+  subtitle: "처음 시작하시는 분도, 받고 계신 분도",
+  startsAt: "2026-12-14T00:00:00+09:00",
+  endsAt: "2026-12-31T23:59:59+09:00",
+  periodText: "12월 31일(목)까지",
+  href: "/menu",
+  offers: [
+    {
+      slug: "ratiology-kit-a",
+      name: "토닝 1회 + 브라이트닝 세트",
+      optionLabel: "",
+      price: 69300,
+      href: "/cosmetics",
+    },
+    {
+      slug: "ratiology-kit-b",
+      name: "토닝 2회 + 마스터 세트",
+      optionLabel: "",
+      price: 178200,
+      href: "/cosmetics",
+    },
+  ],
+  footnote: "브라이트닝 = 펜타 브라이트닝 세럼 + 선크림 · 마스터 = 화장품 전 제품 6종 · 부가세 포함",
+  inquiry: "토닝 + 레이시올로지 세트 상담을 원합니다.",
+  poster: {
+    src: "/events/ratiology-toning-set-202612.png",
+    width: 893,
+    height: 1175,
+    alt: "토닝 + 레이시올로지 화장품 세트 이벤트, 12월 14일~31일. 토닝 1회 + 브라이트닝 세트 69,300원, 토닝 2회 + 마스터 세트 178,200원. 토닝을 처음 시작하시는 분도, 받고 계신 분도 참여 가능.",
+  },
+};
+
+export const siteEvents: SiteEvent[] = [autumnSkinEvent, ratiologyToningKitEvent];
 
 /** 지금 진행 중인 첫 이벤트 (없으면 null) */
 export function getActiveEvent(now: number = Date.now()) {

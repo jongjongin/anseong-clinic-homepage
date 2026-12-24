@@ -12,6 +12,8 @@ export type EventOffer = {
   /** 할인율(%) — 정가가 있을 때만 */
   discount?: number;
   note?: string;
+  /** 시술 상세 대신 다른 곳으로 보낼 때(가격표에 없는 묶음 상품). 없으면 /menu/{slug} */
+  href?: string;
 };
 
 export type SiteEvent = {
