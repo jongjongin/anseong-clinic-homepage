@@ -14,10 +14,12 @@ export type EventOffer = {
   note?: string;
   /** 시술 상세 대신 다른 곳으로 보낼 때(가격표에 없는 묶음 상품). 없으면 /menu/{slug} */
   href?: string;
+  photos?: { src: string; alt: string }[];
 };
 
 export type SiteEvent = {
   id: string;
+  brand?: string;
   title: string;
   subtitle: string;
   /** KST 기준 ISO 시각 */

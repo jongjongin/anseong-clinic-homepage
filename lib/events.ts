@@ -58,6 +58,7 @@ export const autumnSkinEvent: SiteEvent = {
  */
 export const ratiologyToningKitEvent: SiteEvent = {
   id: "ratiology-toning-kit-202612",
+  brand: "RATIOLOGY",
   title: "연말 토닝 세트",
   subtitle: "처음 시작하시는 분도, 받고 계신 분도",
   startsAt: "2026-12-14T00:00:00+09:00",
@@ -72,6 +73,10 @@ export const ratiologyToningKitEvent: SiteEvent = {
       price: 69300,
       note: "펜타 브라이트닝 세럼 + 선크림",
       href: "/cosmetics",
+      photos: [
+        { src: "/cosmetics/ratiology-penta.jpg", alt: "펜타 브라이트닝 세럼" },
+        { src: "/cosmetics/ratiology-sun.jpg", alt: "선크림" },
+      ],
     },
     {
       slug: "ratiology-kit-b",
@@ -80,6 +85,14 @@ export const ratiologyToningKitEvent: SiteEvent = {
       price: 178200,
       note: "레이시올로지 화장품 전 제품 6종",
       href: "/cosmetics",
+      photos: [
+        { src: "/cosmetics/ratiology-penta.jpg", alt: "펜타 브라이트닝 세럼" },
+        { src: "/cosmetics/ratiology-sun.jpg", alt: "선크림" },
+        { src: "/cosmetics/ratiology-555.jpg", alt: "555 리페어 크림" },
+        { src: "/cosmetics/ratiology-aqua.jpg", alt: "아쿠아 익스프레스 세럼" },
+        { src: "/cosmetics/ratiology-retino.jpg", alt: "레티노맥스 세럼" },
+        { src: "/cosmetics/ratiology-cleanser.jpg", alt: "버블 클렌저" },
+      ],
     },
   ],
   footnote: "브라이트닝 = 펜타 브라이트닝 세럼 + 선크림 · 마스터 = 화장품 전 제품 6종 · 부가세 포함",

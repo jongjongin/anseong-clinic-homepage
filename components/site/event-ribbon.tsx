@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { formatEventWon, isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
@@ -19,7 +20,84 @@ type EventRibbonProps = {
   slug?: string;
 };
 
+type CardTheme = {
+  card: string;
+  header: string;
+  headerCompact: string;
+  meta: string;
+  brand: string;
+  period: string;
+  title: string;
+  titleCompact: string;
+  list: string;
+  itemLink: string;
+  photosPair: string;
+  photosGrid: string;
+  photoPairTile: string;
+  photoGridTile: string;
+  itemBody: string;
+  copy: string;
+  offerName: string;
+  offerNote: string;
+  priceArea: string;
+  discount: string;
+  priceGroup: string;
+  price: string;
+  priceUnit: string;
+  arrow: string;
+  detailBody: string;
+  detailInner: string;
+  detailPhotos: string;
+  detailPhotoTile: string;
+  detailContent: string;
+  detailOption: string;
+  detailNote: string;
+  detailPriceArea: string;
+  detailPrice: string;
+};
+
+const theme: CardTheme = {
+  card: "break-keep border-t-2 border-[#111621] bg-white text-[#111621]",
+  header: "border-b border-[#111621] py-3",
+  headerCompact: "border-b border-[#111621] py-2.5",
+  meta: "flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5",
+  brand: "text-[10px] font-semibold leading-[1.4] tracking-[0.28em] text-[#111621]",
+  period: "whitespace-nowrap text-[11px] font-medium leading-[1.4] tracking-[0.02em] text-[#454545]",
+  title: "mt-1.5 text-[20px] font-bold leading-[1.3] tracking-[-0.025em] text-[#111621]",
+  titleCompact: "mt-1 text-[16px] font-bold leading-[1.3] tracking-[-0.025em] text-[#111621]",
+  list: "divide-y divide-[#111621] border-b border-[#111621]",
+  itemLink:
+    "group flex flex-col py-3.5 transition-colors hover:bg-[#f7f8fa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111621]",
+  photosPair: "order-2 mt-[11px] flex gap-1.5",
+  photosGrid: "order-2 mt-[11px] flex gap-1.5",
+  photoPairTile: "relative block h-14 min-w-0 max-w-14 flex-1 overflow-hidden border border-[#e6e8ec] bg-white",
+  photoGridTile: "relative block h-14 min-w-0 max-w-14 flex-1 overflow-hidden border border-[#e6e8ec] bg-white",
+  itemBody: "order-1 flex items-start justify-between gap-3",
+  copy: "min-w-0 flex-1",
+  offerName: "block text-[14px] font-bold leading-[1.35] tracking-[-0.015em] text-[#111621]",
+  offerNote: "mt-[3px] block text-[12px] font-normal leading-[1.45] text-[#454545]",
+  priceArea: "flex shrink-0 flex-col items-end pt-[1px]",
+  discount: "order-2 mt-0.5 whitespace-nowrap text-[11px] font-semibold leading-[1.3] text-[#454545]",
+  priceGroup: "order-1 inline-flex items-baseline gap-1",
+  price: "whitespace-nowrap text-[19px] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-[#111621]",
+  priceUnit: "ml-[1px] text-[13px] font-semibold tracking-normal",
+  arrow:
+    "shrink-0 text-[14px] font-semibold text-[#454545] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#111621]",
+  detailBody: "border-b border-[#111621] py-3",
+  detailInner: "flex flex-col",
+  detailPhotos: "order-2 mt-2.5 flex gap-1.5",
+  detailPhotoTile: "relative block h-[50px] min-w-0 max-w-[50px] flex-1 overflow-hidden border border-[#e6e8ec] bg-white",
+  detailContent: "order-1 flex items-start justify-between gap-3",
+  detailOption: "block text-[14px] font-bold leading-[1.35] tracking-[-0.015em] text-[#111621]",
+  detailNote: "mt-[3px] block text-[12px] font-normal leading-[1.45] text-[#454545]",
+  detailPriceArea: "flex shrink-0 flex-col items-end",
+  detailPrice: "whitespace-nowrap text-[17px] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-[#111621]",
+};
+
+const PHOTO_IMG_CLASS = "origin-[50%_52%] scale-[1.22] object-cover object-[50%_52%]";
+
 const offerText = (offer: EventOffer) => `${offer.name} ${offer.optionLabel} ${formatEventWon(offer.price)}`;
+const discountText = (offer: EventOffer) => (offer.discount ? `(${offer.discount}% 할인)` : "");
 
 /**
  * 진행 중 이벤트 안내 띠. 서버는 기간 안일 때만 그리고(페이지는 1시간마다 갱신),
@@ -68,55 +146,103 @@ export default function EventRibbon({ event, variant = "strip", slug }: EventRib
     );
   }
 
-  const cardClass = "rounded-2xl border border-teal-100 bg-teal-50/70 px-4 py-3.5";
-  const heading = (
-    <>
-      <span className="block text-[12px] font-bold tracking-wide text-teal-700">EVENT · {event.periodText}</span>
-      <span className="mt-0.5 block text-[15px] font-bold text-[#0f3d3a]">{event.title}</span>
-    </>
-  );
-  const discountText = (offer: EventOffer) => (offer.discount ? ` (${offer.discount}% 할인)` : "");
-
   const offer = slug ? event.offers.find((candidate) => candidate.slug === slug) : undefined;
 
-  // 상세 페이지: 그 시술의 이벤트 가격만
+  const renderHeader = (compact: boolean) => (
+    <header className={compact ? theme.headerCompact : theme.header}>
+      <div className={theme.meta}>
+        {event.brand ? <span className={theme.brand}>{event.brand}</span> : null}
+        <span className={theme.period}>EVENT · {event.periodText}</span>
+      </div>
+      <p className={compact ? theme.titleCompact : theme.title}>{event.title}</p>
+    </header>
+  );
+
+  // 상세 페이지: 그 시술의 이벤트 가격만 (시술 옵션 + 가격 + 할인율 + note, 세트 이름 name 은 안 보임)
   if (offer) {
+    const discount = discountText(offer);
+
     return (
-      <div className={`${cardClass} break-keep`}>
-        {heading}
-        <span className="mt-0.5 block text-[13px] text-[#454545]">
-          {offer.optionLabel} {formatEventWon(offer.price)}
-          {discountText(offer)}
-        </span>
-        {offer.note ? <span className="mt-0.5 block text-[13px] font-semibold text-teal-700">+ {offer.note}</span> : null}
+      <div className={theme.card}>
+        {renderHeader(true)}
+        <div className={theme.detailBody}>
+          <div className={theme.detailInner}>
+            {offer.photos?.length ? (
+              <div className={theme.detailPhotos}>
+                {offer.photos.map((photo) => (
+                  <span key={photo.src} className={theme.detailPhotoTile}>
+                    <Image src={photo.src} alt={photo.alt} fill sizes="80px" className={PHOTO_IMG_CLASS} />
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            <div className={theme.detailContent}>
+              {offer.optionLabel || offer.note ? (
+                <div className={theme.copy}>
+                  {offer.optionLabel ? <span className={theme.detailOption}>{offer.optionLabel}</span> : null}
+                  {offer.note ? <span className={theme.detailNote}>{offer.note}</span> : null}
+                </div>
+              ) : null}
+              <div className={theme.detailPriceArea}>
+                {discount ? <span className={theme.discount}>{discount}</span> : null}
+                <span className={theme.detailPrice}>
+                  {offer.price.toLocaleString("ko-KR")}
+                  <span className={theme.priceUnit}>원</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   // 시술메뉴: 이벤트 시술 전부, 줄마다 상세 페이지로
   return (
-    <div className={`${cardClass} break-keep`}>
-      {heading}
-      <ul className="mt-1.5 divide-y divide-teal-100">
-        {event.offers.map((item) => (
-          <li key={item.slug}>
-            <Link href={item.href ?? `/menu/${item.slug}`} onClick={selectPromotion} className="group flex items-center gap-3 py-2">
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13px] text-[#454545]">
-                  <span className="font-bold text-[#181818]">
-                    {item.name} {item.optionLabel}
-                  </span>{" "}
-                  {formatEventWon(item.price)}
-                  {discountText(item)}
-                </span>
-                {item.note ? <span className="mt-0.5 block text-[13px] font-semibold text-teal-700">+ {item.note}</span> : null}
-              </span>
-              <span aria-hidden className="shrink-0 text-[#0f3d3a] transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
+    <div className={theme.card}>
+      {renderHeader(false)}
+      <ul className={theme.list}>
+        {event.offers.map((item) => {
+          const isPair = (item.photos?.length ?? 0) <= 2;
+          const discount = discountText(item);
+
+          return (
+            <li key={item.slug}>
+              <Link href={item.href ?? `/menu/${item.slug}`} onClick={selectPromotion} className={theme.itemLink}>
+                {item.photos?.length ? (
+                  <div className={isPair ? theme.photosPair : theme.photosGrid}>
+                    {item.photos.map((photo) => (
+                      <span key={photo.src} className={isPair ? theme.photoPairTile : theme.photoGridTile}>
+                        <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 640px) 96px, 20vw" className={PHOTO_IMG_CLASS} />
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                <div className={theme.itemBody}>
+                  <div className={theme.copy}>
+                    <span className={theme.offerName}>
+                      {item.name}
+                      {item.optionLabel ? ` ${item.optionLabel}` : ""}
+                    </span>
+                    {item.note ? <span className={theme.offerNote}>{item.note}</span> : null}
+                  </div>
+                  <div className={theme.priceArea}>
+                    {discount ? <span className={theme.discount}>{discount}</span> : null}
+                    <span className={theme.priceGroup}>
+                      <span className={theme.price}>
+                        {item.price.toLocaleString("ko-KR")}
+                        <span className={theme.priceUnit}>원</span>
+                      </span>
+                      <span aria-hidden className={theme.arrow}>
+                        →
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
