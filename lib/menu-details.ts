@@ -26,12 +26,12 @@ export const menuProductFeatures: Record<string, string[]> = {
     "홍조 · 모공 · 잔주름 관리",
   ],
   "co2-removal": [
-    "마취크림 30분 → CO2 레이저 제거 → 연고 도포",
+    "마취크림 20분 → CO2 레이저 제거 → 연고 도포",
     "부위권은 개수 제한 없이 제거합니다",
     "리터치 1회 무료 (1개월 내) · 2회차부터 반값",
   ],
   "seborrheic-keratosis": [
-    "마취크림 30분 → 표면 박리 → 연고 도포",
+    "마취크림 20분 → 표면 박리 → 연고 도포",
     "크기 측정 후 크기별로 안내드립니다",
     "리터치 1회 무료 (1개월 내)",
   ],
@@ -58,7 +58,7 @@ export const menuProductFeatures: Record<string, string[]> = {
   ],
   mijuan: [
     "연어 PN 재생 성분을 진피에 주입",
-    "마취크림 30분 포함 총 40~60분",
+    "마취크림 20분 포함 총 40~60분",
     "속건조 · 탄력 · 잔주름 · 장벽 회복",
   ],
   "cell-exosome": [
@@ -153,7 +153,7 @@ export const menuDetailSections: Record<string, DetailSection[]> = {
       heading: "부위권 — 개수를 세지 않습니다",
       body: [
         "얼굴 전체, 얼굴+목 등 부위 단위로 개수 제한 없이 제거하는 방식이라, 병변이 많을수록 유리합니다.",
-        "마취크림 30분 후 CO2 레이저로 제거하며, 전체 시술 시간은 1시간 정도입니다.",
+        "마취크림 20분 후 CO2 레이저로 제거하며, 전체 시술 시간은 1시간 정도입니다.",
       ],
     },
     {
