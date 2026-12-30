@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { formatWon, menuCategories, menuItems } from "@/lib/menu-items";
+import { formatWon, getMenuItems, menuCategories, type MenuItem } from "@/lib/menu-items";
 
 const SORTS = [
   { key: "recent", label: "최근등록순" },
@@ -19,16 +19,22 @@ type SortKey = (typeof SORTS)[number]["key"];
  * useSearchParams 는 정적 HTML 에서 빠지므로, 페이지는 Suspense fallback 으로
  * <MenuCatalogView /> (전체보기)를 서버 HTML 에 그려 검색 로봇·첫 화면에 목록이 보이게 한다.
  */
-export default function MenuCatalog() {
+export default function MenuCatalog({ items }: { items?: MenuItem[] }) {
   const searchParams = useSearchParams();
   const category = searchParams.get("category") ?? "all";
 
-  return <MenuCatalogView initialCategory={category} />;
+  return <MenuCatalogView initialCategory={category} items={items} />;
 }
 
 const validCategory = (key: string) => (menuCategories.some((c) => c.key === key) ? key : "all");
 
-export function MenuCatalogView({ initialCategory = "all" }: { initialCategory?: string }) {
+export function MenuCatalogView({
+  initialCategory = "all",
+  items: initialItems,
+}: {
+  initialCategory?: string;
+  items?: MenuItem[];
+}) {
   const [category, setCategoryState] = useState(validCategory(initialCategory));
   // 주소(?category=)가 바뀌면(헤더 메뉴·뒤로 가기) 선택도 따라간다. 정렬·검색어는 유지.
   const [syncedFrom, setSyncedFrom] = useState(initialCategory);
@@ -47,7 +53,7 @@ export function MenuCatalogView({ initialCategory = "all" }: { initialCategory?:
   const [query, setQuery] = useState("");
 
   const items = useMemo(() => {
-    let list = menuItems;
+    let list = initialItems ?? getMenuItems();
 
     if (category !== "all") {
       list = list.filter((item) => item.category === category);
@@ -73,7 +79,7 @@ export function MenuCatalogView({ initialCategory = "all" }: { initialCategory?:
     }
 
     return list;
-  }, [category, sort, query]);
+  }, [initialItems, category, sort, query]);
 
   const chipClass = (selected: boolean) =>
     `shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm font-medium transition-all ${

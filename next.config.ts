@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/renewal", destination: "/", permanent: true },
       { source: "/renewal/:path*", destination: "/:path*", permanent: true },
+      { source: "/lifting", destination: "/menu?category=lifting", permanent: false },
+      { source: "/hair-removal", destination: "/menu?category=hair", permanent: false },
     ];
   },
   images: {

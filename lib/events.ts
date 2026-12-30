@@ -6,7 +6,12 @@
  */
 import { isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
 import { hairRemovalPrices } from "@/lib/hair-removal";
-import { getMenuItem } from "@/lib/menu-items";
+import {
+  getMenuItem,
+  hairRemovalEventPeriod,
+  liftingEventPeriod,
+  liftingPrices,
+} from "@/lib/menu-items";
 
 export type { EventOffer, SiteEvent };
 
@@ -106,28 +111,37 @@ export const ratiologyToningKitEvent: SiteEvent = {
   },
 };
 
-// .prices.txt의 1년권 정가와 이벤트가를 안내 페이지와 공유한다.
-const featuredAreas = new Map([
-  ["남 얼굴 전체", "men-face"],
-  ["여 얼굴(이마 제외)", "women-face"],
-  ["여 겨드랑이", "women-underarms"],
-  ["남 겨드랑이", "men-underarms"],
-  ["남 브라질리언(항문 포함)", "men-brazilian"],
+// .prices.txt의 1년권 정가와 이벤트가를 시술메뉴와 공유한다.
+const featuredAreas = new Map<string, { area: string; href: string }>([
+  ["남 얼굴 전체", { area: "men-face", href: "/menu/hair-removal-men" }],
+  ["여 얼굴(이마 제외)", { area: "women-face", href: "/menu/hair-removal-women" }],
+  ["여 겨드랑이", { area: "women-underarms", href: "/menu/hair-removal-women" }],
+  ["남 겨드랑이", { area: "men-underarms", href: "/menu/hair-removal-men" }],
+  ["남 브라질리언(항문 포함)", { area: "men-brazilian", href: "/menu/hair-removal-men" }],
 ]);
 
 export const laserHairRemovalEvent: SiteEvent = {
   id: "laser-hair-removal-202701",
   title: "레이저 제모 이벤트",
-  subtitle: "부위별 1년권 · 최대 13회",
+  subtitle: "부위별 1년권 · 4주 간격",
   // 화면에는 12/30부터 보이고(12/31 안내 문자), 이벤트 적용 기간은 periodText 그대로.
-  startsAt: "2026-12-30T00:00:00+09:00",
-  endsAt: "2027-02-28T23:59:59+09:00",
-  periodText: "2027년 1월 1일 ~ 2월 28일",
-  href: "/hair-removal",
+  startsAt: hairRemovalEventPeriod.startsAt,
+  endsAt: hairRemovalEventPeriod.endsAt,
+  periodText: hairRemovalEventPeriod.periodText,
+  href: "/menu?category=hair",
   offers: Object.values(hairRemovalPrices).flat().flatMap(([name, , original, price]) => {
-    const area = featuredAreas.get(name);
-    if (!area || price === undefined) return [];
-    return [{ slug: `hair-removal-${area}`, name, optionLabel: "1년권", original, price, href: "/hair-removal" }];
+    const featured = featuredAreas.get(name);
+    if (!featured || price === undefined) return [];
+    return [
+      {
+        slug: `hair-removal-${featured.area}`,
+        name,
+        optionLabel: "1년권",
+        original,
+        price,
+        href: featured.href,
+      },
+    ];
   }),
   footnote: "4주 간격 · 부위당 1회 · 부가세 포함",
   inquiry: "레이저 제모 이벤트 상담을 원합니다.",
@@ -135,36 +149,36 @@ export const laserHairRemovalEvent: SiteEvent = {
     src: "/events/laser-hair-removal-202701.png",
     width: 1157,
     height: 1638,
-    alt: "레이저 제모 이벤트 2027년 1월 1일~2월 28일. 1년권 최대 13회. 남성 얼굴 390,000원, 인중·턱끝 116,000원, 겨드랑이 107,000원. 여성 겨드랑이 80,000원, 얼굴 290,000원, 다리 전체 530,000원.",
+    alt: "레이저 제모 이벤트 2027년 1월 1일~2월 28일. 부위별 1년권 4주 간격. 남성 얼굴 390,000원, 인중·턱끝 116,000원, 겨드랑이 107,000원. 여성 겨드랑이 80,000원, 얼굴 290,000원, 다리 전체 530,000원.",
   },
 };
+
+const liftingEventOrder: (keyof typeof liftingPrices)[] = ["volink", "shurink", "volnewmer"];
 
 export const liftingEvent: SiteEvent = {
   id: "lifting-202701",
   title: "리프팅 이벤트",
   subtitle: "볼링크 · 슈링크 · 볼뉴머",
-  startsAt: "2026-12-31T00:00:00+09:00",
-  endsAt: "2027-02-28T23:59:59+09:00",
-  periodText: "2027년 1월 1일 ~ 2월 28일",
-  href: "/lifting",
-  offers: (
-    [
-      ["lifting-volink-300", "볼링크 (볼뉴머+슈링크)", "각 300샷", 420000, 490000],
-      ["lifting-volink-600", "볼링크 (볼뉴머+슈링크)", "각 600샷", 750000, 850000],
-      ["lifting-shurink-300", "슈링크", "300샷", 99000, 149000],
-      ["lifting-shurink-600", "슈링크", "600샷", 169000, 249000],
-      ["lifting-volnewmer-300", "볼뉴머", "300샷", 350000, 390000],
-      ["lifting-volnewmer-600", "볼뉴머", "600샷", 620000, 690000],
-    ] as const
-  ).map(([slug, name, optionLabel, price, original]) => ({
-    slug,
-    name,
-    optionLabel,
-    price,
-    original,
-    discount: Math.round((1 - price / original) * 100),
-    href: "/lifting",
-  })),
+  startsAt: liftingEventPeriod.startsAt,
+  endsAt: liftingEventPeriod.endsAt,
+  periodText: liftingEventPeriod.periodText,
+  href: "/menu?category=lifting",
+  offers: liftingEventOrder.flatMap((slug) => {
+    const item = getMenuItem(slug);
+    if (!item) {
+      throw new Error(`리프팅 시술을 가격표에서 찾을 수 없습니다: ${slug}`);
+    }
+    const name = stripPrefix(item.title);
+    return liftingPrices[slug].map(({ label, price: original, eventPrice: price }) => ({
+      slug: `lifting-${slug}-${label.replace(/[^0-9]/g, "")}`,
+      name,
+      optionLabel: label,
+      price,
+      original,
+      discount: Math.round((1 - price / original) * 100),
+      href: `/menu/${slug}`,
+    }));
+  }),
   footnote: "부가세 포함",
   inquiry: "리프팅 이벤트 상담을 원합니다.",
 };

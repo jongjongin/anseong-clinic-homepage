@@ -2,12 +2,57 @@
  * 시술메뉴 카탈로그 데이터 — 환자용 「상담 안내」(2026.08) 최종본 기준.
  * 부가세 포함 · 병변 상태에 따라 비용이 달라질 수 있음.
  */
+import { isEventActive } from "@/lib/event-time";
+import { hairRemovalPrices } from "@/lib/hair-removal";
+
+export type PricePeriod = {
+  startsAt: string;
+  endsAt: string;
+  periodText?: string;
+};
+
+export const hairRemovalEventPeriod = {
+  startsAt: "2026-12-30T00:00:00+09:00",
+  endsAt: "2027-02-28T23:59:59+09:00",
+  periodText: "2027년 1월 1일 ~ 2월 28일",
+} as const;
+
+export const liftingEventPeriod = {
+  startsAt: "2026-12-31T00:00:00+09:00",
+  endsAt: "2027-02-28T23:59:59+09:00",
+  periodText: "2027년 1월 1일 ~ 2월 28일",
+} as const;
+
+export type LiftingPriceRow = {
+  label: string;
+  price: number;
+  eventPrice: number;
+  note?: string;
+};
+
+export const liftingPrices: Record<"shurink" | "volnewmer" | "volink", readonly LiftingPriceRow[]> = {
+  shurink: [
+    { label: "300샷", price: 149000, eventPrice: 99000, note: "한 부위 기준" },
+    { label: "600샷", price: 249000, eventPrice: 169000, note: "눈 아래 얼굴 전체 기준" },
+  ],
+  volnewmer: [
+    { label: "300샷", price: 390000, eventPrice: 350000 },
+    { label: "600샷", price: 690000, eventPrice: 620000 },
+  ],
+  volink: [
+    { label: "각 300샷", price: 490000, eventPrice: 420000 },
+    { label: "각 600샷", price: 850000, eventPrice: 750000 },
+  ],
+};
 
 export type MenuOption = {
   label: string;
   /** 없으면 "상담 후 안내"로 표시 */
   price?: number;
   original?: number;
+  /** 기간 한정 이벤트가 — 기간 안에는 price=이벤트가, original=정가로 변환된다 */
+  eventPrice?: number;
+  eventPeriod?: PricePeriod;
   note?: string;
 };
 
@@ -58,6 +103,55 @@ export const menuCategories: MenuCategory[] = [
       "당일 세안·화장 가능합니다. 2~3일간 사우나·음주는 피해 주세요",
       "자외선차단제를 3시간마다 덧발라 주세요 (최소 3주)",
       "물집이 생기거나 통증이 계속되면 바로 연락 주세요",
+    ],
+  },
+  {
+    key: "hair",
+    label: "제모",
+    concerns: [
+      "면도 후 피부가 자주 붉어지고 따가운 경우",
+      "수염 면도가 매일 번거로운 경우",
+      "겨드랑이·팔·다리 털이 신경 쓰이는 경우",
+    ],
+    preCare: [
+      "남성은 전날 면도하고, 당일에는 면도하지 말고 오세요",
+      "여성은 3일 전에 면도한 뒤 그대로 오세요",
+      "면도를 못 하셨으면 원내 바리깡으로 1mm 남기고 정리해 드립니다 (직전 면도기 면도는 하지 않습니다)",
+      "시술 4주 전부터와 시술 기간에는 왁싱·족집게 제모와 태닝을 피해 주세요",
+      "임신·수유 중이거나 햇볕에 탔거나, 햇빛에 예민해지는 약 등 드시는 약·켈로이드 체질이 있으면 미리 알려 주세요 (햇볕에 탔거나 광과민 약 복용 시 당일 시술 불가, 탄 기가 빠진 뒤 약 4주 후 시험 조사부터 진행)",
+      "만 19세 미만은 보호자 동의가 있어야 합니다",
+      "눈 둘레 뼈 안쪽·눈꺼풀·눈썹, 문신 부위, 흰 털은 시술하지 않습니다",
+    ],
+    postCare: [
+      "털구멍 둘레가 모기 물린 것처럼 살짝 부풀고 약하게 붉어질 수 있으며, 모낭염이 생겨도 긁거나 짜지 마세요 (연고는 원장이 확인한 뒤 안내합니다)",
+      "3일간 사우나·찜질·뜨거운 목욕·수영·격한 운동을 쉬고, 당일 음주는 피해 주세요",
+      "시술 기간에는 면도만 해 주세요 (왁싱·족집게 금지)",
+      "보습과 자외선 차단을 꼼꼼히 해 주세요 (시술 부위가 타면 다음 시술이 미뤄집니다)",
+      "하루가 지나도 붉거나 가려움·물집·모낭염·진물·고름이 생기면 연고를 바르기 전에 바로 연락 주세요 (031-8057-0750)",
+      "숨쉬기 불편하거나 얼굴이 급격히 붓는다면 바로 119나 가까운 응급실로 가세요",
+    ],
+  },
+  {
+    key: "lifting",
+    label: "리프팅",
+    concerns: [
+      "얼굴 탄력이 예전 같지 않은 경우",
+      "턱선 주변 피부가 느슨해진 느낌",
+      "피부가 얇고 잔주름이 신경 쓰이는 경우",
+    ],
+    preCare: [
+      "심박조율기 등 몸속 전자기기, 금속·보형물, 치아 교정기·금실이 있으면 반드시 미리 알려 주세요",
+      "임신·수유 중이면 시술이 어렵습니다",
+      "6개월 내 필러·실리프팅·지방이식·보톡스·레이저 이력을 말씀해 주세요",
+      "켈로이드 체질, 피를 묽게 하는 약, 여드름약 복용도 알려 주세요",
+      "남성은 면도하고 오시고, 귀걸이·목걸이는 시술 전에 빼 주세요",
+    ],
+    postCare: [
+      "당일 세안·화장은 가능합니다. 미지근한 물로 씻어 주세요",
+      "당일에는 찬물 세안·얼음·차가운 팩을 피해 주세요",
+      "1주일간 사우나·찜질·음주·격한 운동·레티놀·각질제거는 쉬어 주세요",
+      "2주간 얼굴 마사지·괄사는 피하고, 보습과 자외선 차단을 해 주세요",
+      "물집·심해지는 통증·얼굴 비대칭이 있거나 감각 둔함이 계속되면 바로 연락 주세요",
     ],
   },
   {
@@ -176,6 +270,73 @@ export const menuCategories: MenuCategory[] = [
 
 const cat = Object.fromEntries(menuCategories.map((c) => [c.key, c.label]));
 
+const HAIR_REMOVAL_PENDING = new Set(["비키니", "여 브라질리언(항문 포함)"]);
+
+const stripGenderPrefix = (name: string) => name.replace(/^[남여] /, "");
+
+function buildHairRemovalOptions(group: "남성" | "여성"): MenuOption[] {
+  const genderRows = (hairRemovalPrices[group] ?? []).filter(([name]) => !HAIR_REMOVAL_PENDING.has(name));
+  const otherRows = hairRemovalPrices["기타 부위"] ?? [];
+  const allRows = [...genderRows, ...otherRows];
+
+  const annualOptions: MenuOption[] = allRows.map(([name, , annual, event]) => ({
+    label: `${stripGenderPrefix(name)} 1년권`,
+    price: annual,
+    ...(event !== undefined ? { eventPrice: event, eventPeriod: hairRemovalEventPeriod } : {}),
+  }));
+
+  const singleOptions: MenuOption[] = allRows.map(([name, single]) => ({
+    label: `${stripGenderPrefix(name)} 1회`,
+    price: single,
+  }));
+
+  return [...annualOptions, ...singleOptions];
+}
+
+function buildLiftingOptions(slug: keyof typeof liftingPrices): MenuOption[] {
+  return liftingPrices[slug].map(({ label, price, eventPrice, note }) => ({
+    label,
+    price,
+    eventPrice,
+    eventPeriod: liftingEventPeriod,
+    ...(note ? { note } : {}),
+  }));
+}
+
+function minOptionPrice(options: MenuOption[]): number {
+  const prices = options
+    .map((option) => option.price)
+    .filter((price): price is number => typeof price === "number" && price > 0);
+  return prices.length > 0 ? Math.min(...prices) : 0;
+}
+
+function minMenuPriceFrom(category: string, options: MenuOption[]): number {
+  return minOptionPrice(
+    category === "hair" ? options.filter((option) => option.label.endsWith("1년권")) : options,
+  );
+}
+
+const hairRemovalAddOnNote = `마취·진정(당일 선택 가능): ${(hairRemovalPrices["마취·진정"] ?? [])
+  .map(([name, single, annual]) => `${name} 1회 ${formatWon(single)} / 1년권 ${formatWon(annual)}`)
+  .join(" · ")}`;
+
+const hairRemovalNotes = [
+  hairRemovalAddOnNote,
+  "방문 1회에 부위당 1회 시술합니다. 시술 시 보안경을 착용하며, 작은 부위에 시험 조사를 한 뒤 세기를 정합니다.",
+  "중도 해지 환불은 사용한 회차를 1회 정가로 차감하고 위약금 10%를 뺀 뒤 돌려 드립니다.",
+];
+
+const hairMenOptions = buildHairRemovalOptions("남성");
+const hairWomenOptions = buildHairRemovalOptions("여성");
+const shurinkOptions = buildLiftingOptions("shurink");
+const volnewmerOptions = buildLiftingOptions("volnewmer");
+const volinkOptions = buildLiftingOptions("volink");
+
+const liftingNotes = [
+  "효과와 유지 기간은 개인차가 있습니다.",
+  "시술 후 붉어짐·부기 등이 생길 수 있어 상담 후 진행합니다.",
+];
+
 export const menuItems: MenuItem[] = [
   // ── 미백/색소 ──
   {
@@ -234,6 +395,94 @@ export const menuItems: MenuItem[] = [
     included: ["매회 물방울초음파 6분 + 팩 마무리", "부가세 포함"],
     schedule: "10회 · 1~2주 간격",
     recovery: "당일 일상 가능",
+  },
+  // ── 제모 ──
+  {
+    slug: "hair-removal-men",
+    category: "hair",
+    categoryLabel: cat.hair,
+    title: "남성 레이저 제모",
+    eventLabel: "1년권 · 4주 간격",
+    subtitle: "두 가지 파장으로 털 굵기와 피부색에 맞추는 레이저 제모",
+    hashtags: ["#남성제모", "#수염제모", "#턱수염", "#브라질리언"],
+    image: "/assets/menu/nobleen.webp",
+    priceFrom: minMenuPriceFrom("hair", hairMenOptions),
+    options: hairMenOptions,
+    included: ["부가세 포함", "결제일부터 1년", "시간대 제한 없음"],
+    schedule: "4주 간격",
+    recovery: "붉은기 대개 하루 안",
+    description: "755nm와 1064nm 두 가지 파장을 피부색과 털 굵기에 맞춰 골라, 가스로 식히며 시술합니다.",
+    notes: hairRemovalNotes,
+  },
+  {
+    slug: "hair-removal-women",
+    category: "hair",
+    categoryLabel: cat.hair,
+    title: "여성 레이저 제모",
+    eventLabel: "1년권 · 4주 간격",
+    subtitle: "두 가지 파장으로 털 굵기와 피부색에 맞추는 레이저 제모",
+    hashtags: ["#여성제모", "#겨드랑이제모", "#인중제모"],
+    image: "/assets/menu/nobleen.webp",
+    priceFrom: minMenuPriceFrom("hair", hairWomenOptions),
+    options: hairWomenOptions,
+    included: ["부가세 포함", "결제일부터 1년", "시간대 제한 없음"],
+    schedule: "4주 간격",
+    recovery: "붉은기 대개 하루 안",
+    description: "755nm와 1064nm 두 가지 파장을 피부색과 털 굵기에 맞춰 골라, 가스로 식히며 시술합니다.",
+    notes: hairRemovalNotes,
+  },
+  // ── 리프팅 ──
+  {
+    slug: "shurink",
+    category: "lifting",
+    categoryLabel: cat.lifting,
+    title: "슈링크",
+    eventLabel: "초음파 리프팅",
+    subtitle: "초음파를 피부 속 정해진 깊이에 모아 열을 전하는 시술",
+    hashtags: ["#슈링크", "#초음파리프팅"],
+    image: "/assets/menu/shurink.webp",
+    priceFrom: minOptionPrice(shurinkOptions),
+    options: shurinkOptions,
+    included: ["부가세 포함"],
+    schedule: "한 달 간격 3회 · 이후 6개월마다 1회",
+    recovery: "붉은기·붓기 대개 몇 시간~2일",
+    description: "피부 표면은 지나고, 속 정해진 깊이에 초음파를 모아 열을 전합니다. 부위와 피부 두께에 맞춰 카트리지를 고릅니다.",
+    notes: liftingNotes,
+  },
+  {
+    slug: "volnewmer",
+    category: "lifting",
+    categoryLabel: cat.lifting,
+    title: "볼뉴머",
+    eventLabel: "고주파 리프팅",
+    subtitle: "고주파로 진피층을 고르게 데우는 시술",
+    hashtags: ["#볼뉴머", "#고주파리프팅"],
+    image: "/assets/menu/volnewmer.webp",
+    priceFrom: minOptionPrice(volnewmerOptions),
+    options: volnewmerOptions,
+    included: ["부가세 포함"],
+    schedule: "한 달 간격 3회 · 이후 6개월마다 1회",
+    recovery: "붉은기·붓기 대개 몇 시간~2일",
+    description: "표면은 식히면서 고주파로 진피층을 고르게 데웁니다.",
+    notes: liftingNotes,
+  },
+  {
+    slug: "volink",
+    category: "lifting",
+    categoryLabel: cat.lifting,
+    title: "볼링크 (볼뉴머+슈링크)",
+    eventLabel: "고주파 + 초음파 리프팅",
+    subtitle: "고주파(볼뉴머)로 진피층을 데우고 초음파(슈링크)로 정해진 깊이에 열을 전하는 시술",
+    hashtags: ["#볼링크", "#볼뉴머", "#슈링크", "#리프팅"],
+    image: "/assets/menu/volnewmer.webp",
+    priceFrom: minOptionPrice(volinkOptions),
+    options: volinkOptions,
+    included: ["부가세 포함"],
+    schedule: "한 달 간격 3회 · 이후 6개월마다 1회",
+    recovery: "붉은기·붓기 대개 몇 시간~2일",
+    description:
+      "표면은 식히면서 고주파로 진피층을 고르게 데우는 볼뉴머와, 피부 속 정해진 깊이에 초음파를 모아 열을 전하는 슈링크를 함께 진행합니다. 부위와 피부 두께에 맞춰 카트리지를 고릅니다.",
+    notes: liftingNotes,
   },
   // ── CO2 제거 ──
   {
@@ -536,3 +785,43 @@ export const getMenuItem = (slug: string) => menuItems.find((item) => item.slug 
 
 export const getMenuCategory = (key: string) =>
   menuCategories.find((category) => category.key === key);
+
+/** 기간 한정 이벤트가가 있으면 현재 시각(now)에 맞게 price=이벤트가, original=정가로 변환한다 */
+export function resolveMenuOption(option: MenuOption, now: number = Date.now()): MenuOption {
+  if (
+    option.eventPrice !== undefined &&
+    option.eventPeriod &&
+    isEventActive(option.eventPeriod, now)
+  ) {
+    return {
+      ...option,
+      price: option.eventPrice,
+      original: option.price,
+    };
+  }
+  return option;
+}
+
+export function resolveMenuItem(item: MenuItem, now: number = Date.now()): MenuItem {
+  if (!item.options.some((option) => option.eventPrice !== undefined)) {
+    return item;
+  }
+
+  const options = item.options.map((option) => resolveMenuOption(option, now));
+  const priceFrom = minMenuPriceFrom(item.category, options);
+
+  return {
+    ...item,
+    options,
+    priceFrom,
+  };
+}
+
+export function getMenuItems(now: number = Date.now()): MenuItem[] {
+  return menuItems.map((item) => resolveMenuItem(item, now));
+}
+
+export function getResolvedMenuItem(slug: string, now: number = Date.now()): MenuItem | undefined {
+  const item = getMenuItem(slug);
+  return item ? resolveMenuItem(item, now) : undefined;
+}

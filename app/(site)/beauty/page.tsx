@@ -196,7 +196,7 @@ export default function BeautyGuidePage() {
               </span>
             </a>
           ))}
-          <Link href="/hair-removal#warning" className="col-span-full bg-white px-4 py-5 text-center font-bold text-[#334155] hover:bg-slate-50">
+          <Link href="/menu?category=hair" className="col-span-full bg-white px-4 py-5 text-center font-bold text-[#334155] hover:bg-slate-50">
             레이저 제모 전·후 주의사항 →
           </Link>
         </nav>

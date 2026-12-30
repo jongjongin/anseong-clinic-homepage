@@ -7,6 +7,8 @@ import RenewalCtaSection from "@/components/renewal/cta-section";
 import JsonLd from "@/components/site/json-ld";
 import { getServicePage, servicePages } from "@/lib/service-pages";
 
+export const revalidate = 3600;
+
 type ServicePageProps = {
   params: Promise<{
     slug: string;

@@ -10,7 +10,8 @@ import { menuDetailSections, menuProductFeatures } from "@/lib/menu-details";
 import {
   formatWon,
   getMenuCategory,
-  getMenuItem,
+  getMenuItems,
+  getResolvedMenuItem,
   type MenuItem,
   menuItems,
 } from "@/lib/menu-items";
@@ -51,6 +52,9 @@ function buildServiceJsonLd(item: MenuItem) {
     .map((option) => ({
       "@type": "Offer",
       name: option.label,
+      ...(option.eventPeriod && option.eventPrice !== undefined && option.price === option.eventPrice
+        ? { priceValidUntil: option.eventPeriod.endsAt.slice(0, 10) }
+        : {}),
       price: option.price,
       priceCurrency: "KRW",
       priceSpecification: {
@@ -95,7 +99,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const item = getMenuItem(slug);
+  const item = getResolvedMenuItem(slug);
 
   if (!item) {
     return { title: "시술메뉴", robots: { index: false, follow: false } };
@@ -128,7 +132,7 @@ export default async function MenuDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = getMenuItem(slug);
+  const item = getResolvedMenuItem(slug);
 
   if (!item) {
     notFound();
@@ -138,7 +142,7 @@ export default async function MenuDetailPage({
   const activeEvent = getActiveEventForMenu(item.slug);
   const features = menuProductFeatures[item.slug] ?? [];
   const detailSections = menuDetailSections[item.slug] ?? [];
-  const related = menuItems
+  const related = getMenuItems()
     .filter((other) => other.category === item.category && other.slug !== item.slug)
     .slice(0, 4);
 
@@ -228,6 +232,16 @@ export default async function MenuDetailPage({
                 </div>
               ) : null}
             </dl>
+
+            {item.notes?.length ? (
+              <ul className="mt-4 space-y-1.5 rounded-xl bg-[#f8f8f8] px-4 py-3 text-xs leading-relaxed text-[#5f5f5f]">
+                {item.notes.map((line) => (
+                  <li key={line} className="break-keep">
+                    · {line}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </div>
 

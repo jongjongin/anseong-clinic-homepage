@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatWon, menuItems } from "@/lib/menu-items";
+import { formatWon, getMenuItems } from "@/lib/menu-items";
 
 /** 미용 진료 상세에서 전체 시술 메뉴를 보여주는 섹션 */
 export default function BeautyTreatments() {
+  const items = getMenuItems();
+
   return (
     <section id="beauty-menu" className="bg-[#f8f8f8]">
       <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-8 lg:py-20">
@@ -29,7 +31,7 @@ export default function BeautyTreatments() {
         </div>
 
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 lg:grid-cols-3 xl:grid-cols-4">
-          {menuItems.map((item) => (
+          {items.map((item) => (
             <Link key={item.slug} href={`/menu/${item.slug}`} className="group flex flex-col gap-3.5">
               <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-white">
                 <Image

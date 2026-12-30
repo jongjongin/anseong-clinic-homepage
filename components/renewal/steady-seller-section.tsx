@@ -2,8 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import Reveal from "@/components/home/reveal";
 import SteadySellerCarousel from "@/components/renewal/steady-seller-carousel";
+import { getBeautyMenuCategories } from "@/lib/beauty-menu";
 
 export default function SteadySellerSection() {
+  const categories = getBeautyMenuCategories();
   return (
     <section id="beauty-menu" className="relative overflow-hidden py-20 text-white lg:py-28">
       <div className="absolute inset-0 z-0">
@@ -43,7 +45,7 @@ export default function SteadySellerSection() {
         </Reveal>
 
         <Reveal delayMs={120}>
-          <SteadySellerCarousel />
+          <SteadySellerCarousel categories={categories} />
         </Reveal>
       </div>
     </section>

@@ -2,6 +2,7 @@
  * 피부 미용 가격표 — 환자용 「상담 안내」(2026.08) 최종본 기준.
  * 부가세 포함 금액 · 병변 상태에 따라 비용이 달라질 수 있음.
  */
+import { formatWon, getResolvedMenuItem } from "@/lib/menu-items";
 
 export type BeautyPriceItem = {
   name: string;
@@ -20,7 +21,65 @@ export type BeautyMenuCategory = {
 
 export const beautyMenuUpdated = "2026.08";
 
-export const beautyMenuCategories: BeautyMenuCategory[] = [
+function priceItemFromMenu(
+  slug: string,
+  now: number,
+  name?: string,
+  labels?: string[],
+): BeautyPriceItem {
+  const item = getResolvedMenuItem(slug, now);
+  if (!item) throw new Error(`시술 누락: ${slug}`);
+  const matched = labels
+    ? item.options.filter((option) => labels.includes(option.label))
+    : item.options;
+  return {
+    name: name ?? item.title,
+    prices: matched
+      .filter((option): option is typeof option & { price: number } => typeof option.price === "number")
+      .map((option) => ({
+        label: option.label.replace(/ 1년권$/, ""),
+        price: formatWon(option.price),
+        ...(option.original ? { original: formatWon(option.original) } : {}),
+      })),
+  };
+}
+
+function buildDynamicCategories(now: number): BeautyMenuCategory[] {
+  return [
+    {
+      key: "hair",
+      title: "제모",
+      subtitle: "남성 · 여성 부위별 1년권 · 4주 간격",
+      hashtags: ["#남성제모", "#여성제모", "#수염제모", "#겨드랑이제모"],
+      items: [
+        priceItemFromMenu("hair-removal-men", now, "남성 1년권", [
+          "얼굴 전체 1년권",
+          "인중·턱끝 1년권",
+          "겨드랑이 1년권",
+        ]),
+        priceItemFromMenu("hair-removal-women", now, "여성 1년권", [
+          "얼굴(이마 제외) 1년권",
+          "겨드랑이 1년권",
+          "인중 1년권",
+        ]),
+      ],
+      footnotes: ["4주 간격 · 다른 부위와 1회 가격은 자세히 보기"],
+    },
+    {
+      key: "lifting",
+      title: "리프팅",
+      subtitle: "슈링크 · 볼뉴머 · 볼링크",
+      hashtags: ["#슈링크", "#볼뉴머", "#볼링크"],
+      items: [
+        priceItemFromMenu("shurink", now),
+        priceItemFromMenu("volnewmer", now),
+        priceItemFromMenu("volink", now),
+      ],
+    },
+  ];
+}
+
+const staticBeautyMenuCategories: BeautyMenuCategory[] = [
   {
     key: "toning",
     title: "색소 · 미백",
@@ -264,3 +323,10 @@ export const beautyMenuCategories: BeautyMenuCategory[] = [
     ],
   },
 ];
+
+export function getBeautyMenuCategories(now: number = Date.now()): BeautyMenuCategory[] {
+  const [toning, ...rest] = staticBeautyMenuCategories;
+  return [toning, ...buildDynamicCategories(now), ...rest];
+}
+
+export const beautyMenuCategories: BeautyMenuCategory[] = getBeautyMenuCategories();

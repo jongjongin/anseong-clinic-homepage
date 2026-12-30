@@ -60,15 +60,19 @@ function CategoryCard({ category }: { category: BeautyMenuCategory }) {
   );
 }
 
-export default function SteadySellerCarousel() {
+export default function SteadySellerCarousel({
+  categories = beautyMenuCategories,
+}: {
+  categories?: BeautyMenuCategory[];
+}) {
   const [activeKey, setActiveKey] = useState(ALL_KEY);
 
   const visibleCategories = useMemo(
     () =>
       activeKey === ALL_KEY
-        ? beautyMenuCategories
-        : beautyMenuCategories.filter((category) => category.key === activeKey),
-    [activeKey],
+        ? categories
+        : categories.filter((category) => category.key === activeKey),
+    [activeKey, categories],
   );
 
   const chipClass = (selected: boolean) =>
@@ -84,7 +88,7 @@ export default function SteadySellerCarousel() {
         <button type="button" onClick={() => setActiveKey(ALL_KEY)} className={chipClass(activeKey === ALL_KEY)}>
           전체
         </button>
-        {beautyMenuCategories.map((category) => (
+        {categories.map((category) => (
           <button
             key={category.key}
             type="button"

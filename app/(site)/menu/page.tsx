@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import MenuCatalog, { MenuCatalogView } from "@/components/renewal/menu-catalog";
 import EventRibbon from "@/components/site/event-ribbon";
-import { getActiveEvents } from "@/lib/events";
+import { getActiveEvents, laserHairRemovalEvent, liftingEvent } from "@/lib/events";
+import { getMenuItems } from "@/lib/menu-items";
 
 /** 기간 한정 이벤트 안내가 마감 뒤 사라지도록 1시간마다 다시 그린다 */
 export const revalidate = 3600;
@@ -21,8 +22,11 @@ export const metadata: Metadata = {
   },
 };
 
+const CATALOG_EVENT_IDS = new Set([laserHairRemovalEvent.id, liftingEvent.id]);
+
 export default function MenuPage() {
-  const activeEvents = getActiveEvents();
+  const activeEvents = getActiveEvents().filter((event) => !CATALOG_EVENT_IDS.has(event.id));
+  const items = getMenuItems();
 
   return (
     <main className="bg-white pt-8 lg:pt-12">
@@ -43,14 +47,6 @@ export default function MenuPage() {
             →
           </span>
         </Link>
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link href="/hair-removal" className="text-sm font-semibold text-teal-700 hover:underline">
-            레이저 제모 가격표 및 시술 안내 →
-          </Link>
-          <Link href="/lifting" className="text-sm font-semibold text-teal-700 hover:underline">
-            리프팅 가격 보기 →
-          </Link>
-        </div>
         {activeEvents.length > 0 ? (
           <div
             className={
@@ -65,8 +61,8 @@ export default function MenuPage() {
           </div>
         ) : null}
       </div>
-      <Suspense fallback={<MenuCatalogView />}>
-        <MenuCatalog />
+      <Suspense fallback={<MenuCatalogView items={items} />}>
+        <MenuCatalog items={items} />
       </Suspense>
     </main>
   );
