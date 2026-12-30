@@ -380,8 +380,8 @@ export const menuItems: MenuItem[] = [
     categoryLabel: cat.booster,
     title: "[PN 연어 주입] 미주안",
     eventLabel: "10회 24% 할인",
-    subtitle: "연어 PN 재생 성분을 진피에 주입 · 속건조·탄력·잔주름·장벽 회복",
-    hashtags: ["#속건조", "#잔주름", "#탄력"],
+    subtitle: "연어 PN 원료 약침 · 효과 개인차 · 붓기·멍·통증 가능",
+    hashtags: ["#PN", "#약침"],
     image: "/assets/menu/crystalmeso.webp",
     priceFrom: 165000,
     options: [
@@ -391,7 +391,7 @@ export const menuItems: MenuItem[] = [
     included: ["부가세 포함"],
     schedule: "4회 · 3~4주 간격",
     recovery: "부풀음 1~3일 · 멍 가능",
-    description: "속이 마르고 주름·탄력이 고민이면 미주안을 권해 드립니다.",
+    description: "상담에서 피부 상태와 알레르기 이력을 확인한 뒤 안내드립니다.",
   },
   {
     slug: "cell-exosome",
