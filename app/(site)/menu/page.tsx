@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import MenuCatalog, { MenuCatalogView } from "@/components/renewal/menu-catalog";
 import EventRibbon from "@/components/site/event-ribbon";
-import { getActiveEvent } from "@/lib/events";
+import { getActiveEvents } from "@/lib/events";
 
 /** 기간 한정 이벤트 안내가 마감 뒤 사라지도록 1시간마다 다시 그린다 */
 export const revalidate = 3600;
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default function MenuPage() {
-  const activeEvent = getActiveEvent();
+  const activeEvents = getActiveEvents();
 
   return (
     <main className="bg-white pt-8 lg:pt-12">
@@ -43,14 +43,25 @@ export default function MenuPage() {
             →
           </span>
         </Link>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link href="/hair-removal" className="text-sm font-semibold text-teal-700 hover:underline">
             레이저 제모 가격표 및 시술 안내 →
           </Link>
+          <Link href="/lifting" className="text-sm font-semibold text-teal-700 hover:underline">
+            리프팅 가격 보기 →
+          </Link>
         </div>
-        {activeEvent ? (
-          <div className="mt-6 max-w-xl">
-            <EventRibbon event={activeEvent} variant="card" />
+        {activeEvents.length > 0 ? (
+          <div
+            className={
+              activeEvents.length > 1
+                ? "mt-6 grid max-w-xl grid-cols-1 gap-8 lg:max-w-none lg:grid-cols-2 lg:items-start"
+                : "mt-6 max-w-xl"
+            }
+          >
+            {activeEvents.map((event) => (
+              <EventRibbon key={event.id} event={event} variant="card" />
+            ))}
           </div>
         ) : null}
       </div>

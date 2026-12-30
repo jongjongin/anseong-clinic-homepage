@@ -11,7 +11,7 @@ import VisitGuideSection from "@/components/renewal/visit-guide-section";
 import InfoSplitSection from "@/components/renewal/info-split-section";
 import RenewalCtaSection from "@/components/renewal/cta-section";
 import EventRibbon from "@/components/site/event-ribbon";
-import { getActiveEvent } from "@/lib/events";
+import { getActiveEvents } from "@/lib/events";
 import { GUIDE_ALTERNATES_LANGUAGES } from "@/lib/guide-i18n";
 import JsonLd from "@/components/site/json-ld";
 
@@ -93,13 +93,19 @@ const homePageStructuredData = {
 };
 
 export default function Home() {
-  const activeEvent = getActiveEvent();
+  const activeEvents = getActiveEvents();
 
   return (
     <main className="flex w-full flex-col">
       <JsonLd data={homePageStructuredData} />
       <RenewalHeroSection />
-      {activeEvent ? <EventRibbon event={activeEvent} /> : null}
+      {activeEvents.length > 0 ? (
+        <div className="divide-y divide-white/15">
+          {activeEvents.map((event) => (
+            <EventRibbon key={event.id} event={event} />
+          ))}
+        </div>
+      ) : null}
       <TwoPanelSection />
       <ProgramsSection />
       <SteadySellerSection />

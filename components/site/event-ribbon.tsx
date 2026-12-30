@@ -96,7 +96,8 @@ const theme: CardTheme = {
 
 const PHOTO_IMG_CLASS = "origin-[50%_52%] scale-[1.22] object-cover object-[50%_52%]";
 
-const offerText = (offer: EventOffer) => `${offer.name} ${offer.optionLabel} ${formatEventWon(offer.price)}`;
+const offerText = (offer: EventOffer) =>
+  [offer.name, offer.optionLabel, formatEventWon(offer.price)].filter(Boolean).join(" ");
 const discountText = (offer: EventOffer) => (offer.discount ? `(${offer.discount}% 할인)` : "");
 
 /**
@@ -119,25 +120,44 @@ export default function EventRibbon({ event, variant = "strip", slug }: EventRib
   if (variant === "strip") {
     return (
       <Link href={event.href} onClick={selectPromotion} className="group block bg-[#0f3d3a] text-white">
-        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-5 py-3.5 sm:px-8 lg:justify-center lg:gap-5 lg:py-4">
-          <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#0f3d3a]">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-5 py-3.5 sm:px-8 lg:gap-5 lg:py-4">
+          <span className="hidden shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-[#0f3d3a] lg:inline-block">
             EVENT
           </span>
-          <div className="min-w-0 flex-1 lg:flex-none">
-            <p className="truncate text-[15px] font-bold lg:text-base">
-              {event.title}
-              <span className="ml-1.5 text-[12px] font-medium text-white/85 lg:hidden">{event.periodText}</span>
-              <span className="hidden font-medium text-white/85 lg:inline">
-                {event.offers.map((offer) => ` · ${offerText(offer)}`).join("")}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 lg:hidden">
+              <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold tracking-wider text-[#0f3d3a]">
+                EVENT
               </span>
+              <span className="break-keep text-[15px] font-bold">{event.title}</span>
+              <span className="whitespace-nowrap text-[12px] font-medium text-white/85">{event.periodText}</span>
+            </div>
+            <div className="mt-2 space-y-1 lg:hidden">
+              {event.offers.map((offer) => (
+                <p
+                  key={offer.slug}
+                  className="flex items-baseline justify-between gap-2 text-[13px] leading-snug text-white/90"
+                >
+                  <span className="min-w-0 break-keep">
+                    {offer.name}
+                    {offer.optionLabel ? ` ${offer.optionLabel}` : ""}
+                  </span>
+                  <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-white">
+                    {formatEventWon(offer.price)}
+                  </span>
+                </p>
+              ))}
+            </div>
+            <p className="hidden flex-wrap items-baseline gap-x-2.5 gap-y-1 break-keep text-base font-bold lg:flex">
+              <span className="shrink-0">{event.title}</span>
+              {event.offers.map((offer) => (
+                <span key={offer.slug} className="whitespace-nowrap text-[14px] font-medium text-white/85">
+                  · {offerText(offer)}
+                </span>
+              ))}
             </p>
-            {event.offers.map((offer) => (
-              <p key={offer.slug} className="truncate text-[13px] text-white/85 lg:hidden">
-                {offerText(offer)}
-              </p>
-            ))}
           </div>
-          <span className="hidden text-sm text-white/85 lg:inline">{event.periodText}</span>
+          <span className="hidden shrink-0 whitespace-nowrap text-sm text-white/85 lg:inline">{event.periodText}</span>
           <span aria-hidden className="shrink-0 text-lg transition-transform duration-300 group-hover:translate-x-1">
             →
           </span>

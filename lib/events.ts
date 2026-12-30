@@ -139,7 +139,42 @@ export const laserHairRemovalEvent: SiteEvent = {
   },
 };
 
-export const siteEvents: SiteEvent[] = [autumnSkinEvent, laserHairRemovalEvent, ratiologyToningKitEvent];
+export const liftingEvent: SiteEvent = {
+  id: "lifting-202701",
+  title: "리프팅 이벤트",
+  subtitle: "볼링크 · 슈링크 · 볼뉴머",
+  startsAt: "2026-12-31T00:00:00+09:00",
+  endsAt: "2027-02-28T23:59:59+09:00",
+  periodText: "2027년 1월 1일 ~ 2월 28일",
+  href: "/lifting",
+  offers: (
+    [
+      ["lifting-volink-300", "볼링크 (볼뉴머+슈링크)", "각 300샷", 420000, 490000],
+      ["lifting-volink-600", "볼링크 (볼뉴머+슈링크)", "각 600샷", 750000, 850000],
+      ["lifting-shurink-300", "슈링크", "300샷", 99000, 149000],
+      ["lifting-shurink-600", "슈링크", "600샷", 169000, 249000],
+      ["lifting-volnewmer-300", "볼뉴머", "300샷", 350000, 390000],
+      ["lifting-volnewmer-600", "볼뉴머", "600샷", 620000, 690000],
+    ] as const
+  ).map(([slug, name, optionLabel, price, original]) => ({
+    slug,
+    name,
+    optionLabel,
+    price,
+    original,
+    discount: Math.round((1 - price / original) * 100),
+    href: "/lifting",
+  })),
+  footnote: "부가세 포함",
+  inquiry: "리프팅 이벤트 상담을 원합니다.",
+};
+
+export const siteEvents: SiteEvent[] = [autumnSkinEvent, laserHairRemovalEvent, liftingEvent, ratiologyToningKitEvent];
+
+/** 지금 진행 중인 모든 이벤트 (순서대로) */
+export function getActiveEvents(now: number = Date.now()) {
+  return siteEvents.filter((event) => isEventActive(event, now));
+}
 
 /** 지금 진행 중인 첫 이벤트 (없으면 null) */
 export function getActiveEvent(now: number = Date.now()) {
