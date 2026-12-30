@@ -5,6 +5,7 @@
  * 기간이 지나면 화면에서 자동으로 사라진다(서버는 1시간마다 다시 그리고, 브라우저도 시각을 확인).
  */
 import { isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
+import { hairRemovalPrices } from "@/lib/hair-removal";
 import { getMenuItem } from "@/lib/menu-items";
 
 export type { EventOffer, SiteEvent };
@@ -105,7 +106,41 @@ export const ratiologyToningKitEvent: SiteEvent = {
   },
 };
 
-export const siteEvents: SiteEvent[] = [autumnSkinEvent, ratiologyToningKitEvent];
+// .prices.txt의 1년권 정가와 이벤트가를 안내 페이지와 공유한다.
+const featuredAreas = new Map([
+  ["남 얼굴 전체", "men-face"],
+  ["여 얼굴(이마 제외)", "women-face"],
+  ["여 겨드랑이", "women-underarms"],
+  ["남 겨드랑이", "men-underarms"],
+  ["남 브라질리언(항문 포함)", "men-brazilian"],
+  ["여 브라질리언(항문 포함)", "women-brazilian"],
+]);
+
+export const laserHairRemovalEvent: SiteEvent = {
+  id: "laser-hair-removal-202701",
+  title: "레이저 제모 이벤트",
+  subtitle: "부위별 1년권 · 최대 13회",
+  // 화면에는 12/30부터 보이고(12/31 안내 문자), 이벤트 적용 기간은 periodText 그대로.
+  startsAt: "2026-12-30T00:00:00+09:00",
+  endsAt: "2027-02-28T23:59:59+09:00",
+  periodText: "2027년 1월 1일 ~ 2월 28일",
+  href: "/hair-removal",
+  offers: Object.values(hairRemovalPrices).flat().flatMap(([name, , original, price]) => {
+    const area = featuredAreas.get(name);
+    if (!area || price === undefined) return [];
+    return [{ slug: `hair-removal-${area}`, name, optionLabel: "1년권", original, price, href: "/hair-removal" }];
+  }),
+  footnote: "4주 간격 · 부위당 1회 · 부가세 포함",
+  inquiry: "레이저 제모 이벤트 상담을 원합니다.",
+  poster: {
+    src: "/events/laser-hair-removal-202701.png",
+    width: 1157,
+    height: 1638,
+    alt: "레이저 제모 이벤트 2027년 1월 1일~2월 28일. 4주 간격 최대 13회 1년권, 남성 얼굴 전체 390,000원, 여성 얼굴(이마 제외) 290,000원, 남성 겨드랑이 107,000원, 여성 겨드랑이 80,000원.",
+  },
+};
+
+export const siteEvents: SiteEvent[] = [autumnSkinEvent, laserHairRemovalEvent, ratiologyToningKitEvent];
 
 /** 지금 진행 중인 첫 이벤트 (없으면 null) */
 export function getActiveEvent(now: number = Date.now()) {

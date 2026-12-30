@@ -43,6 +43,11 @@ export default function MenuPage() {
             →
           </span>
         </Link>
+        <div className="mt-4">
+          <Link href="/hair-removal" className="text-sm font-semibold text-teal-700 hover:underline">
+            레이저 제모 가격표 및 시술 안내 →
+          </Link>
+        </div>
         {activeEvent ? (
           <div className="mt-6 max-w-xl">
             <EventRibbon event={activeEvent} variant="card" />
