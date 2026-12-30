@@ -62,16 +62,26 @@ export default function HairRemovalPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {rows.map(([name, single, annual, event]) => (
-                      <tr key={name} className="border-y border-[#e5e5e5]">
-                        <th scope="row" className="break-keep py-4 pr-1 text-left font-medium leading-relaxed">
-                          {name.replace(/^[남여] /, "").split(/(?=\()/).map((part) => <span key={part} className="block sm:inline">{part}</span>)}
-                        </th>
-                        <td>{single.toLocaleString("ko-KR")}</td>
-                        <td>{annual.toLocaleString("ko-KR")}</td>
-                        {hasEvent && <td className="bg-teal-50 font-semibold text-teal-800">{event?.toLocaleString("ko-KR") ?? "–"}</td>}
-                      </tr>
-                    ))}
+                    {rows.map(([name, single, annual, event]) => {
+                      const pending = name === "비키니" || name === "여 브라질리언(항문 포함)";
+                      return (
+                        <tr key={name} className={`border-y border-[#e5e5e5]${pending ? " text-gray-500" : ""}`}>
+                          <th scope="row" className="break-keep py-4 pr-1 text-left font-medium leading-relaxed">
+                            {name.replace(/^[남여] /, "").split(/(?=\()/).map((part) => <span key={part} className="block sm:inline">{part}</span>)}
+                            {pending && " (준비중)"}
+                          </th>
+                          {pending ? (
+                            <td colSpan={hasEvent ? 3 : 2} className="text-center">준비중</td>
+                          ) : (
+                            <>
+                              <td>{single.toLocaleString("ko-KR")}</td>
+                              <td>{annual.toLocaleString("ko-KR")}</td>
+                              {hasEvent && <td className="bg-teal-50 font-semibold text-teal-800">{event?.toLocaleString("ko-KR") ?? "–"}</td>}
+                            </>
+                          )}
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </section>

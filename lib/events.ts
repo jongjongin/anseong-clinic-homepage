@@ -113,7 +113,6 @@ const featuredAreas = new Map([
   ["여 겨드랑이", "women-underarms"],
   ["남 겨드랑이", "men-underarms"],
   ["남 브라질리언(항문 포함)", "men-brazilian"],
-  ["여 브라질리언(항문 포함)", "women-brazilian"],
 ]);
 
 export const laserHairRemovalEvent: SiteEvent = {
