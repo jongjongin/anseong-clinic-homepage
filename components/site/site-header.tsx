@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import HeaderLanguageMenu from "@/components/site/header-language-menu";
 import MobileDrawer from "@/components/site/mobile-drawer";
 import SiteLogo from "@/components/site/site-logo";
@@ -12,7 +12,15 @@ import { siteContact, siteNavItems } from "@/lib/site-nav";
 export default function SiteHeader() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
   const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  const desktopNavRef = useRef<HTMLElement>(null);
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setOpenMenu(null);
+  }
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 10);
@@ -20,6 +28,20 @@ export default function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (
+      document.activeElement instanceof HTMLElement &&
+      desktopNavRef.current?.contains(document.activeElement)
+    ) {
+      document.activeElement.blur();
+    }
+  }, [pathname]);
+
+  const handleDesktopNavLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.currentTarget.blur();
+    setOpenMenu(null);
+  };
 
   // 어두운 히어로가 있는 메인에서만 투명 오버레이 모드로 시작
   const isHome = pathname === "/";
@@ -117,14 +139,16 @@ export default function SiteHeader() {
         </Link>
         {!isGuidePage ? (
           <nav
+            ref={desktopNavRef}
             className={`flex items-center gap-6 text-[15px] font-semibold tracking-wide xl:gap-9 xl:text-[17px] ${
               solid ? "mt-4" : "mt-8"
             }`}
           >
-            {siteNavItems.map((item) =>
-              item.children ? (
-                <div key={item.label} className="group relative">
+            {siteNavItems.map((item) => {
+              if (!item.children) {
+                return (
                   <Link
+                    key={item.label}
                     href={item.href}
                     className={`whitespace-nowrap break-keep py-2 transition-colors ${
                       solid ? "hover:text-teal-700" : "hover:text-gray-300"
@@ -132,11 +156,76 @@ export default function SiteHeader() {
                   >
                     {item.label}
                   </Link>
-                  <div className="invisible absolute left-1/2 top-full z-50 -translate-x-1/2 rounded-xl border border-slate-200/60 bg-white/95 px-3 py-3 text-slate-800 opacity-0 shadow-xl backdrop-blur transition-opacity duration-200 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                );
+              }
+
+              const isOpen = openMenu === item.label;
+
+              return (
+                <div
+                  key={item.label}
+                  className="relative"
+                  onMouseEnter={() => setOpenMenu(item.label)}
+                  onMouseLeave={(event) => {
+                    if (!event.currentTarget.querySelector(":focus-visible")) {
+                      setOpenMenu((prev) =>
+                        prev === item.label ? null : prev,
+                      );
+                    }
+                  }}
+                  onFocus={(event) => {
+                    if (
+                      event.target instanceof HTMLElement &&
+                      event.target.matches(":focus-visible")
+                    ) {
+                      setOpenMenu(item.label);
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (
+                      !event.currentTarget.contains(
+                        event.relatedTarget as Node | null,
+                      )
+                    ) {
+                      setOpenMenu((prev) =>
+                        prev === item.label ? null : prev,
+                      );
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && isOpen) {
+                      setOpenMenu(null);
+                      if (
+                        document.activeElement instanceof HTMLElement &&
+                        event.currentTarget.contains(document.activeElement)
+                      ) {
+                        document.activeElement.blur();
+                      }
+                    }
+                  }}
+                >
+                  <Link
+                    href={item.href}
+                    aria-expanded={isOpen}
+                    onClick={handleDesktopNavLinkClick}
+                    className={`whitespace-nowrap break-keep py-2 transition-colors ${
+                      solid ? "hover:text-teal-700" : "hover:text-gray-300"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                  <div
+                    className={`absolute left-1/2 top-full z-50 -translate-x-1/2 rounded-xl border border-slate-200/60 bg-white/95 px-3 py-3 text-slate-800 shadow-xl backdrop-blur transition-opacity duration-200 ${
+                      isOpen
+                        ? "pointer-events-auto visible opacity-100"
+                        : "pointer-events-none invisible opacity-0"
+                    }`}
+                  >
                     {item.children.map((child) => (
                       <Link
                         key={child.label}
                         href={child.href}
+                        onClick={handleDesktopNavLinkClick}
                         className="block whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium transition-colors hover:bg-teal-50 hover:text-teal-700"
                       >
                         {child.label}
@@ -144,18 +233,8 @@ export default function SiteHeader() {
                     ))}
                   </div>
                 </div>
-              ) : (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={`whitespace-nowrap break-keep py-2 transition-colors ${
-                    solid ? "hover:text-teal-700" : "hover:text-gray-300"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ),
-            )}
+              );
+            })}
           </nav>
         ) : null}
       </header>
