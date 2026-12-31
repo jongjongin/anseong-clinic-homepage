@@ -146,7 +146,7 @@ export const laserHairRemovalEvent: SiteEvent = {
   footnote: "4주 간격 · 부위당 1회 · 부가세 포함",
   inquiry: "레이저 제모 이벤트 상담을 원합니다.",
   poster: {
-    src: "/events/laser-hair-removal-202701.png",
+    src: "/events/laser-hair-removal-202701-v2.png",
     width: 1157,
     height: 1638,
     alt: "레이저 제모 이벤트 2027년 1월 1일~2월 28일. 부위별 1년권 4주 간격. 남성 얼굴 390,000원, 인중·턱끝 116,000원, 겨드랑이 107,000원. 여성 겨드랑이 80,000원, 얼굴 290,000원, 다리 전체 530,000원.",
