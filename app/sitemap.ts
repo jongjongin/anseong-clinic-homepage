@@ -1,4 +1,6 @@
 import { doctors } from "@/lib/doctors";
+import { isEventActive } from "@/lib/event-time";
+import { seolHerbEvent } from "@/lib/events";
 import { getPublishedArticles } from "@/lib/articles";
 import { guideLanguages } from "@/lib/guide-i18n";
 import type { MetadataRoute } from "next";
@@ -42,6 +44,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.8,
     },
+    ...(isEventActive(seolHerbEvent)
+      ? [
+          {
+            url: `${siteUrl}/event/seol`,
+            changeFrequency: "weekly" as const,
+            priority: 0.7,
+          },
+        ]
+      : []),
     {
       url: `${siteUrl}/menu`,
       changeFrequency: "monthly",

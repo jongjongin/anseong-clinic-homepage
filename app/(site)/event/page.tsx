@@ -34,6 +34,7 @@ type PosterSection = {
   heading: string;
   quickLabel: string;
   event: SiteEvent;
+  note?: string;
   link?: { href: string; label: string };
 };
 
@@ -57,6 +58,8 @@ const POSTER_SECTIONS: PosterSection[] = [
     heading: seolHerbEvent.title,
     quickLabel: "공진단 경옥고",
     event: seolHerbEvent,
+    note: "3+1은 같은 품목만 · 총명공진단 제외",
+    link: { href: "/event/seol", label: "전체 가격 보기" },
   },
   {
     id: "cosmetics",
@@ -128,6 +131,10 @@ export default function EventPage() {
                       preload={index === 0}
                     />
                   </div>
+
+                  {section.note ? (
+                    <p className="mt-2 text-xs text-[#5f5f5f]">{section.note}</p>
+                  ) : null}
 
                   {section.link ? (
                     <div className="mt-3 flex justify-end">
