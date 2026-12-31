@@ -2,7 +2,7 @@
  * 피부 미용 가격표 — 환자용 「상담 안내」(2026.08) 최종본 기준.
  * 부가세 포함 금액 · 병변 상태에 따라 비용이 달라질 수 있음.
  */
-import { formatWon, getResolvedMenuItem } from "@/lib/menu-items";
+import { formatWon, getResolvedMenuItem, menuCategories } from "@/lib/menu-items";
 
 export type BeautyPriceItem = {
   name: string;
@@ -47,6 +47,17 @@ function priceItemFromMenu(
 function buildDynamicCategories(now: number): BeautyMenuCategory[] {
   return [
     {
+      key: "lifting",
+      title: "리프팅",
+      subtitle: "슈링크 · 볼뉴머 · 볼링크",
+      hashtags: ["#슈링크", "#볼뉴머", "#볼링크"],
+      items: [
+        priceItemFromMenu("shurink", now),
+        priceItemFromMenu("volnewmer", now),
+        priceItemFromMenu("volink", now),
+      ],
+    },
+    {
       key: "hair",
       title: "제모",
       subtitle: "남성 · 여성 부위별 1년권 · 4주 간격",
@@ -64,17 +75,6 @@ function buildDynamicCategories(now: number): BeautyMenuCategory[] {
         ]),
       ],
       footnotes: ["4주 간격 · 다른 부위와 1회 가격은 자세히 보기"],
-    },
-    {
-      key: "lifting",
-      title: "리프팅",
-      subtitle: "슈링크 · 볼뉴머 · 볼링크",
-      hashtags: ["#슈링크", "#볼뉴머", "#볼링크"],
-      items: [
-        priceItemFromMenu("shurink", now),
-        priceItemFromMenu("volnewmer", now),
-        priceItemFromMenu("volink", now),
-      ],
     },
   ];
 }
@@ -324,9 +324,14 @@ const staticBeautyMenuCategories: BeautyMenuCategory[] = [
   },
 ];
 
+const categoryOrder = new Map(menuCategories.map((category, index) => [category.key, index]));
+
 export function getBeautyMenuCategories(now: number = Date.now()): BeautyMenuCategory[] {
-  const [toning, ...rest] = staticBeautyMenuCategories;
-  return [toning, ...buildDynamicCategories(now), ...rest];
+  return [...staticBeautyMenuCategories, ...buildDynamicCategories(now)].sort(
+    (a, b) =>
+      (categoryOrder.get(a.key) ?? menuCategories.length) -
+      (categoryOrder.get(b.key) ?? menuCategories.length),
+  );
 }
 
 export const beautyMenuCategories: BeautyMenuCategory[] = getBeautyMenuCategories();

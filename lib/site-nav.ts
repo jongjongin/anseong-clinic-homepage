@@ -1,3 +1,4 @@
+import { menuCategories } from "@/lib/menu-items";
 import { servicePages } from "@/lib/service-pages";
 
 export type SiteNavChild = {
@@ -12,6 +13,16 @@ export type SiteNavItem = {
   children?: SiteNavChild[];
 };
 
+const menuNavChildren: SiteNavChild[] = [
+  { label: "전체 시술·이벤트", href: "/menu" },
+  ...menuCategories
+    .filter((category) => category.key !== "consult")
+    .map((category) => ({
+      label: category.label,
+      href: `/menu?category=${category.key}`,
+    })),
+];
+
 export const siteNavItems: SiteNavItem[] = [
   { label: "병원 소개", href: "/#intro" },
   {
@@ -22,11 +33,14 @@ export const siteNavItems: SiteNavItem[] = [
       href: `/services/${service.slug}`,
     })),
   },
+  {
+    label: "시술·이벤트",
+    href: "/menu",
+    children: menuNavChildren,
+  },
+  { label: "화장품", href: "/cosmetics" },
   { label: "의료진", href: "/#doctors" },
   { label: "블로그", href: "/blog" },
-  { label: "이벤트", href: "/menu" },
-  { label: "레이저 제모", href: "/menu?category=hair" },
-  { label: "화장품", href: "/cosmetics" },
   { label: "비대면진료", href: "/#telemedicine" },
   { label: "오시는 길", href: "/#hours" },
   { label: "상담 문의", href: "/#consult" },
