@@ -146,7 +146,7 @@ export const laserHairRemovalEvent: SiteEvent = {
   footnote: "4주 간격 · 부위당 1회 · 부가세 포함",
   inquiry: "레이저 제모 이벤트 상담을 원합니다.",
   poster: {
-    src: "/events/laser-hair-removal-202701-v2.png",
+    src: "/events/laser-hair-removal-202701-v3.png",
     width: 1157,
     height: 1638,
     alt: "레이저 제모 이벤트 2027년 1월 1일~2월 28일. 부위별 1년권 4주 간격. 남성 얼굴 390,000원, 인중·턱끝 116,000원, 겨드랑이 107,000원. 여성 겨드랑이 80,000원, 얼굴 290,000원, 다리 전체 530,000원.",
@@ -182,7 +182,7 @@ export const liftingEvent: SiteEvent = {
   footnote: "부가세 포함",
   inquiry: "리프팅 이벤트 상담을 원합니다.",
   poster: {
-    src: "/events/lifting-202701-v3.png",
+    src: "/events/lifting-202701-v4.png",
     width: 1080,
     height: 2052,
     alt: "리프팅 이벤트 2027년 1월 1일~2월 28일. 볼링크(볼뉴머+슈링크 각각) 300샷 420,000원(정가 490,000원)·600샷 750,000원(정가 850,000원), 슈링크 300샷 99,000원(정가 149,000원)·600샷 169,000원(정가 249,000원), 볼뉴머 300샷 350,000원(정가 390,000원)·600샷 620,000원(정가 690,000원). 부가세 포함.",
