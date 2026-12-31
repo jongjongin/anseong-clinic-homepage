@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SkinIcon from "@/components/renewal/skin-icons";
 import { openReserveSheet } from "@/components/site/reserve-cta-button";
-import { formatEventWon, isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
+import { formatEventOfferPrice, isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
 import { moleAlert, skinQuestions, skinResults, type SkinResultKey } from "@/lib/skin-check";
 import { skinPhotos } from "@/lib/skin-photos";
 import { siteContact } from "@/lib/site-nav";
@@ -285,8 +285,8 @@ function TreatmentBlock({
             EVENT · {eventMatch.event.periodText}
           </p>
           <p className="mt-1 text-[15px] font-bold text-white">
-            {eventMatch.offer.optionLabel} {formatEventWon(eventMatch.offer.price)}
-            {eventMatch.offer.discount ? (
+            {eventMatch.offer.optionLabel} {formatEventOfferPrice(eventMatch.offer)}
+            {eventMatch.offer.price !== undefined && eventMatch.offer.discount ? (
               <span className="ml-1.5 text-[13px] font-semibold text-teal-50">({eventMatch.offer.discount}% 할인)</span>
             ) : null}
           </p>
@@ -412,7 +412,7 @@ function ResultCard({
               {result.alsoRecommend.label}
               {alsoEvent ? (
                 <span className="ml-2 inline-block rounded-full bg-teal-700 px-2 py-0.5 align-middle text-[12px] font-bold text-white">
-                  이벤트 {alsoEvent.offer.optionLabel} {formatEventWon(alsoEvent.offer.price)}
+                  이벤트 {alsoEvent.offer.optionLabel} {formatEventOfferPrice(alsoEvent.offer)}
                 </span>
               ) : null}
             </span>

@@ -14,6 +14,7 @@ export type SiteNavItem = {
 };
 
 const menuNavChildren: SiteNavChild[] = [
+  { label: "이벤트", href: "/event" },
   { label: "전체 시술·이벤트", href: "/menu" },
   ...menuCategories
     .filter((category) => category.key !== "consult")

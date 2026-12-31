@@ -7,9 +7,12 @@ export type EventOffer = {
   slug: string;
   name: string;
   optionLabel: string;
-  price: number;
+  /** 금액이 없는 할인율 전용 이벤트는 생략한다 */
+  price?: number;
+  /** 금액 대신 표시할 문구(예: "최대 25% 할인"). 없으면 discount 기준 "XX% 할인" */
+  priceLabel?: string;
   original?: number;
-  /** 할인율(%) — 정가가 있을 때만 */
+  /** 할인율(%) */
   discount?: number;
   note?: string;
   /** 시술 상세 대신 다른 곳으로 보낼 때(가격표에 없는 묶음 상품). 없으면 /menu/{slug} */
@@ -40,3 +43,10 @@ export function isEventActive(event: Pick<SiteEvent, "startsAt" | "endsAt">, now
 }
 
 export const formatEventWon = (value: number) => `${value.toLocaleString("ko-KR")}원`;
+
+export function formatEventOfferPrice(offer: Pick<EventOffer, "price" | "priceLabel" | "discount">): string {
+  if (offer.priceLabel) return offer.priceLabel;
+  if (offer.price !== undefined) return formatEventWon(offer.price);
+  if (offer.discount !== undefined) return `${offer.discount}% 할인`;
+  return "";
+}

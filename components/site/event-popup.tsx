@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { openReserveSheet } from "@/components/site/reserve-cta-button";
-import { formatEventWon, isEventActive, type SiteEvent } from "@/lib/event-time";
+import { formatEventOfferPrice, formatEventWon, isEventActive, type SiteEvent } from "@/lib/event-time";
 import { track } from "@/lib/analytics";
 
 const hideUntilKey = (id: string) => `event-popup:${id}:hide-until`;
@@ -27,12 +27,17 @@ const isHidden = (id: string) => {
   }
 };
 
-/** 홈 첫 화면에만 뜨는 이벤트 팝업. 기간이 지나면 뜨지 않는다. */
+const POPUP_SUPPRESSED_PREFIXES = ["/event", "/hair-removal", "/lifting"];
+const isSuppressedPath = (pathname: string) =>
+  POPUP_SUPPRESSED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
+/** 홈 첫 화면에만 뜨는 이벤트 팝업(/event, /hair-removal, /lifting 제외). 기간이 지나면 뜨지 않는다. */
 export default function EventPopup({ events }: { events: SiteEvent[] }) {
   const pathname = usePathname();
   const [event, setEvent] = useState<SiteEvent | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const visible = event !== null && pathname === "/";
+  const canShowOnPath = pathname === "/" && !isSuppressedPath(pathname);
+  const visible = event !== null && canShowOnPath;
   const viewedPromotionRef = useRef<string | null>(null);
   const promotionId = event?.id;
   const promotionName = event?.title;
@@ -52,7 +57,7 @@ export default function EventPopup({ events }: { events: SiteEvent[] }) {
   }, [visible, promotionId, promotionName]);
 
   useEffect(() => {
-    if (pathname !== "/") return;
+    if (!canShowOnPath) return;
 
     const timer = window.setTimeout(() => {
       const active = events.find((candidate) => isEventActive(candidate) && !isHidden(candidate.id));
@@ -60,7 +65,7 @@ export default function EventPopup({ events }: { events: SiteEvent[] }) {
     }, 700);
 
     return () => window.clearTimeout(timer);
-  }, [pathname, events]);
+  }, [canShowOnPath, events]);
 
   const close = useCallback(
     (mode: "session" | "today", dismiss = true) => {
@@ -132,7 +137,7 @@ export default function EventPopup({ events }: { events: SiteEvent[] }) {
               <h2 id="event-popup-title" className="sr-only">
                 {event.title} · {event.periodText}
               </h2>
-              <Link href={event.href} onClick={() => selectPromotion("detail")} className="block bg-[#f4f1ea]">
+              <Link href="/event" onClick={() => selectPromotion("detail")} className="block bg-[#f4f1ea]">
                 <Image
                   src={event.poster.src}
                   width={event.poster.width}
@@ -174,7 +179,7 @@ export default function EventPopup({ events }: { events: SiteEvent[] }) {
                           {offer.discount ? <span className="ml-1 font-bold text-[#c2410c]">{offer.discount}%</span> : null}
                         </p>
                       ) : null}
-                      <p className="text-[17px] font-extrabold text-[#0f3d3a]">{formatEventWon(offer.price)}</p>
+                      <p className="text-[17px] font-extrabold text-[#0f3d3a]">{formatEventOfferPrice(offer)}</p>
                     </div>
                   </li>
                 ))}
@@ -185,7 +190,7 @@ export default function EventPopup({ events }: { events: SiteEvent[] }) {
 
           <div className="grid grid-cols-2 gap-2 px-5 pb-5 pt-4">
             <Link
-              href={event.href}
+              href="/event"
               onClick={() => selectPromotion("detail")}
               className="rounded-full border border-[#0f3d3a] py-3 text-center text-[14px] font-bold text-[#0f3d3a] transition hover:bg-[#0f3d3a]/5"
             >

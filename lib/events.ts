@@ -111,13 +111,13 @@ export const ratiologyToningKitEvent: SiteEvent = {
   },
 };
 
-// .prices.txt의 1년권 정가와 이벤트가를 시술메뉴와 공유한다.
-const featuredAreas = new Map<string, { area: string; href: string }>([
-  ["남 얼굴 전체", { area: "men-face", href: "/menu/hair-removal-men" }],
-  ["여 얼굴(이마 제외)", { area: "women-face", href: "/menu/hair-removal-women" }],
-  ["여 겨드랑이", { area: "women-underarms", href: "/menu/hair-removal-women" }],
-  ["남 겨드랑이", { area: "men-underarms", href: "/menu/hair-removal-men" }],
-  ["남 브라질리언(항문 포함)", { area: "men-brazilian", href: "/menu/hair-removal-men" }],
+// .prices.txt의 1년권 정가와 이벤트가를 안내 페이지·시술메뉴와 공유한다.
+const featuredAreas = new Map<string, string>([
+  ["남 얼굴 전체", "men-face"],
+  ["여 얼굴(이마 제외)", "women-face"],
+  ["여 겨드랑이", "women-underarms"],
+  ["남 겨드랑이", "men-underarms"],
+  ["남 브라질리언(항문 포함)", "men-brazilian"],
 ]);
 
 export const laserHairRemovalEvent: SiteEvent = {
@@ -128,18 +128,18 @@ export const laserHairRemovalEvent: SiteEvent = {
   startsAt: hairRemovalEventPeriod.startsAt,
   endsAt: hairRemovalEventPeriod.endsAt,
   periodText: hairRemovalEventPeriod.periodText,
-  href: "/menu?category=hair",
+  href: "/hair-removal",
   offers: Object.values(hairRemovalPrices).flat().flatMap(([name, , original, price]) => {
-    const featured = featuredAreas.get(name);
-    if (!featured || price === undefined) return [];
+    const area = featuredAreas.get(name);
+    if (!area || price === undefined) return [];
     return [
       {
-        slug: `hair-removal-${featured.area}`,
+        slug: `hair-removal-${area}`,
         name,
         optionLabel: "1년권",
         original,
         price,
-        href: featured.href,
+        href: "/hair-removal",
       },
     ];
   }),
@@ -162,7 +162,7 @@ export const liftingEvent: SiteEvent = {
   startsAt: liftingEventPeriod.startsAt,
   endsAt: liftingEventPeriod.endsAt,
   periodText: liftingEventPeriod.periodText,
-  href: "/menu?category=lifting",
+  href: "/lifting",
   offers: liftingEventOrder.flatMap((slug) => {
     const item = getMenuItem(slug);
     if (!item) {
@@ -176,14 +176,57 @@ export const liftingEvent: SiteEvent = {
       price,
       original,
       discount: Math.round((1 - price / original) * 100),
-      href: `/menu/${slug}`,
+      href: "/lifting",
     }));
   }),
   footnote: "부가세 포함",
   inquiry: "리프팅 이벤트 상담을 원합니다.",
 };
 
-export const siteEvents: SiteEvent[] = [autumnSkinEvent, laserHairRemovalEvent, liftingEvent, ratiologyToningKitEvent];
+export const seolHerbProducts = [
+  { category: "공진단 5종", items: ["원방", "사향", "사향 라이트", "침향", "녹용"] },
+  { category: "경옥고 2종", items: ["녹용경옥고", "경옥고"] },
+  { category: "녹용관절고", items: [] },
+] as const;
+
+export const seolHerbEvent: SiteEvent = {
+  id: "seol-herb-202701",
+  title: "설 공진단·경옥고 이벤트",
+  subtitle: "공진단 5종 · 경옥고 2종 · 녹용관절고",
+  startsAt: "2026-12-31T00:00:00+09:00",
+  endsAt: "2027-02-28T23:59:59+09:00",
+  periodText: "2027년 1월 1일 ~ 2월 28일",
+  href: "/event#seol",
+  offers: [
+    {
+      slug: "seol-herb-1box",
+      name: "1박스",
+      optionLabel: "",
+      discount: 20,
+      note: "공진단 5종 · 경옥고 2종 · 녹용관절고",
+      href: "/event#seol",
+    },
+    {
+      slug: "seol-herb-4box",
+      name: "4박스(3+1)",
+      optionLabel: "",
+      discount: 25,
+      priceLabel: "최대 25% 할인",
+      note: "같은 품목만 · 총명공진단 제외",
+      href: "/event#seol",
+    },
+  ],
+  footnote: "3+1은 같은 품목만, 총명공진단 제외",
+  inquiry: "설 공진단·경옥고 이벤트 상담을 원합니다.",
+};
+
+export const siteEvents: SiteEvent[] = [
+  autumnSkinEvent,
+  laserHairRemovalEvent,
+  liftingEvent,
+  seolHerbEvent,
+  ratiologyToningKitEvent,
+];
 
 /** 지금 진행 중인 모든 이벤트 (순서대로) */
 export function getActiveEvents(now: number = Date.now()) {

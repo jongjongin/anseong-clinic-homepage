@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { formatEventWon, isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
+import { formatEventOfferPrice, isEventActive, type EventOffer, type SiteEvent } from "@/lib/event-time";
 import { track } from "@/lib/analytics";
 
 /** 1분마다 시각을 다시 확인 — 마감 시각이 지나면 바로 사라지게 */
@@ -97,8 +97,9 @@ const theme: CardTheme = {
 const PHOTO_IMG_CLASS = "origin-[50%_52%] scale-[1.22] object-cover object-[50%_52%]";
 
 const offerText = (offer: EventOffer) =>
-  [offer.name, offer.optionLabel, formatEventWon(offer.price)].filter(Boolean).join(" ");
-const discountText = (offer: EventOffer) => (offer.discount ? `(${offer.discount}% 할인)` : "");
+  [offer.name, offer.optionLabel, formatEventOfferPrice(offer)].filter(Boolean).join(" ");
+const discountText = (offer: EventOffer) =>
+  offer.price !== undefined && offer.discount ? `(${offer.discount}% 할인)` : "";
 
 /**
  * 진행 중 이벤트 안내 띠. 서버는 기간 안일 때만 그리고(페이지는 1시간마다 갱신),
@@ -143,7 +144,7 @@ export default function EventRibbon({ event, variant = "strip", slug }: EventRib
                     {offer.optionLabel ? ` ${offer.optionLabel}` : ""}
                   </span>
                   <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums text-white">
-                    {formatEventWon(offer.price)}
+                    {formatEventOfferPrice(offer)}
                   </span>
                 </p>
               ))}
@@ -206,8 +207,14 @@ export default function EventRibbon({ event, variant = "strip", slug }: EventRib
               <div className={theme.detailPriceArea}>
                 {discount ? <span className={theme.discount}>{discount}</span> : null}
                 <span className={theme.detailPrice}>
-                  {offer.price.toLocaleString("ko-KR")}
-                  <span className={theme.priceUnit}>원</span>
+                  {offer.price !== undefined ? (
+                    <>
+                      {offer.price.toLocaleString("ko-KR")}
+                      <span className={theme.priceUnit}>원</span>
+                    </>
+                  ) : (
+                    formatEventOfferPrice(offer)
+                  )}
                 </span>
               </div>
             </div>
@@ -250,8 +257,14 @@ export default function EventRibbon({ event, variant = "strip", slug }: EventRib
                     {discount ? <span className={theme.discount}>{discount}</span> : null}
                     <span className={theme.priceGroup}>
                       <span className={theme.price}>
-                        {item.price.toLocaleString("ko-KR")}
-                        <span className={theme.priceUnit}>원</span>
+                        {item.price !== undefined ? (
+                          <>
+                            {item.price.toLocaleString("ko-KR")}
+                            <span className={theme.priceUnit}>원</span>
+                          </>
+                        ) : (
+                          formatEventOfferPrice(item)
+                        )}
                       </span>
                       <span aria-hidden className={theme.arrow}>
                         →
