@@ -181,6 +181,12 @@ export const liftingEvent: SiteEvent = {
   }),
   footnote: "부가세 포함",
   inquiry: "리프팅 이벤트 상담을 원합니다.",
+  poster: {
+    src: "/events/lifting-202701.png",
+    width: 1080,
+    height: 1920,
+    alt: "리프팅 이벤트 2027년 1월 1일~2월 28일. 볼링크(볼뉴머+슈링크 각각) 300샷 420,000원(정가 490,000원)·600샷 750,000원(정가 850,000원), 슈링크 300샷 99,000원(정가 149,000원)·600샷 169,000원(정가 249,000원), 볼뉴머 300샷 350,000원(정가 390,000원)·600샷 620,000원(정가 690,000원). 부가세 포함.",
+  },
 };
 
 export const seolHerbProducts = [
@@ -218,6 +224,12 @@ export const seolHerbEvent: SiteEvent = {
   ],
   footnote: "3+1은 같은 품목만, 총명공진단 제외",
   inquiry: "설 공진단·경옥고 이벤트 상담을 원합니다.",
+  poster: {
+    src: "/events/seol-herb-202701.png",
+    width: 1080,
+    height: 1460,
+    alt: "설 공진단·경옥고 이벤트 2027년 1월 1일~2월 28일. 1박스 20% 할인, 4박스(3+1) 최대 25% 할인. 공진단 5종(원방·사향·사향 라이트·침향·녹용), 경옥고 2종(녹용경옥고·경옥고), 녹용관절고. 3+1은 같은 품목만, 총명공진단 제외.",
+  },
 };
 
 export const siteEvents: SiteEvent[] = [

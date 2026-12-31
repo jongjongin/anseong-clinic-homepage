@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { hairRemovalGuide } from "@/app/(site)/warning/data";
 import { isEventActive } from "@/lib/event-time";
 import { laserHairRemovalEvent } from "@/lib/events";
@@ -124,13 +125,14 @@ function PriceTable({
 
 export default function HairRemovalPage() {
   const isEvent = isEventActive(laserHairRemovalEvent);
+  const poster = isEvent ? laserHairRemovalEvent.poster : undefined;
   const men = splitRows("남성", MEN_FEATURED);
   const women = splitRows("여성", WOMEN_FEATURED, WOMEN_EXCLUDED);
   const anesthesiaRows = hairRemovalPrices["마취·진정"] ?? [];
 
   return (
     <main className="bg-white pb-16 pt-3 text-[#111] lg:pt-6">
-      <div className="mx-auto w-full max-w-[640px] px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[720px] px-4 sm:px-6">
         <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <h1 className="text-lg font-bold tracking-tight text-[#111] sm:text-2xl">레이저 제모</h1>
           {isEvent ? (
@@ -139,6 +141,20 @@ export default function HairRemovalPage() {
             </p>
           ) : null}
         </header>
+
+        {poster ? (
+          <div className="mb-6 overflow-hidden rounded-xl border border-[#ececec] bg-white">
+            <Image
+              src={poster.src}
+              width={poster.width}
+              height={poster.height}
+              alt={poster.alt}
+              sizes="(min-width: 768px) 720px, 100vw"
+              className="h-auto w-full"
+              preload
+            />
+          </div>
+        ) : null}
 
         <section aria-labelledby="men-heading">
           <h2 id="men-heading" className="mb-1.5 text-sm font-bold text-[#111] sm:text-base">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import LiftingPriceTable from "@/components/site/lifting-price-table";
+import Image from "next/image";
 import { isEventActive } from "@/lib/event-time";
 import { liftingEvent } from "@/lib/events";
 import { siteContact } from "@/lib/site-nav";
@@ -24,10 +24,11 @@ export const metadata: Metadata = {
 
 export default function LiftingPage() {
   const isEvent = isEventActive(liftingEvent);
+  const poster = liftingEvent.poster;
 
   return (
     <main className="bg-white pb-16 pt-3 text-[#111] lg:pt-6">
-      <div className="mx-auto w-full max-w-[640px] px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[720px] px-4 sm:px-6">
         <header className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
           <h1 className="text-lg font-bold tracking-tight text-[#111] sm:text-2xl">리프팅</h1>
           {isEvent ? (
@@ -37,13 +38,26 @@ export default function LiftingPage() {
           ) : null}
         </header>
 
-        <LiftingPriceTable isEvent={isEvent} />
+        {poster ? (
+          <div className="overflow-hidden rounded-xl border border-[#ececec] bg-white">
+            <Image
+              src={poster.src}
+              width={poster.width}
+              height={poster.height}
+              alt={poster.alt}
+              sizes="(min-width: 768px) 720px, 100vw"
+              className="h-auto w-full"
+              preload
+            />
+          </div>
+        ) : null}
 
-        <p className="mt-2 text-xs text-[#555]">{liftingEvent.footnote}</p>
+        <p className="mt-3 text-xs text-[#555]">{liftingEvent.footnote}</p>
 
-        <ul className="mt-4 space-y-1 break-keep text-xs leading-6 text-[#333] sm:text-sm">
-          <li>효과와 유지 기간은 개인차가 있습니다.</li>
-          <li>시술 후 붉어짐·부기 등이 생길 수 있어 상담 후 진행합니다.</li>
+        <ul className="mt-3 space-y-1 break-keep text-xs leading-6 text-[#333] sm:text-sm">
+          <li>원장 상담 후 진행합니다</li>
+          <li>시술 후 붉어짐·부기 등이 생길 수 있습니다</li>
+          <li>효과와 유지 기간은 개인차가 있습니다</li>
         </ul>
 
         <div className="mt-6 grid grid-cols-2 gap-2.5 text-center text-[13px] font-semibold sm:text-sm">
